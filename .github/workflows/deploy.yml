@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test application and edge routing
+        run: npm test -- --runInBand
+
       - name: Build frontend
         run: npm run build
 

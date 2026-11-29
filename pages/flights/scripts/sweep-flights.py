@@ -262,7 +262,7 @@ def query(legs, party, max_stops):
     for attempt in range(ATTEMPTS):
         _paced()
         try:
-            client = Client(impersonate="chrome_126", verify=False)
+            client = Client(impersonate="chrome_126")
             response = client.get(
                 "https://www.google.com/travel/flights",
                 params={

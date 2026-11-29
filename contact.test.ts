@@ -204,6 +204,15 @@ describe("handler routing", () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
+  it.each(["GET", "OPTIONS", "PUT"])("rejects %s on the contact route without calling YouTube", async (method) => {
+    process.env.YOUTUBE_API_KEY = "k";
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ items: [] }) });
+    const res = await handler({ rawPath: "/api/contact/", requestContext: { http: { method } } });
+    expect(res.statusCode).toBe(405);
+    expect(res.headers).toMatchObject({ Allow: "POST", "Cache-Control": "no-store" });
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
   it("keeps GET /api on the playlist", async () => {
     process.env.YOUTUBE_API_KEY = "k";
     global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ items: [] }) });
