@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const handler = runInNewContext(readFileSync(require.resolve("./clean-urls.js"), "utf8") + "\nhandler");
-const request = (uri) => handler({ request: { uri } });
+const request = (uri, headers = {}) => handler({
+  request: { uri, headers },
+  viewer: { ip: "203.0.113.9" },
+});
 
 test("preserves clean page routes and the contact API", () => {
   expect(request("/flights").uri).toBe("/pages/flights/index.html");
@@ -14,4 +17,10 @@ test("preserves clean page routes and the contact API", () => {
 test("rejects backslashes in a redirect path", () => {
   expect(request("/pages/docs\\intro.html").statusCode).toBe(400);
   expect(request("/pages/docs%5Cintro.html").statusCode).toBe(400);
+});
+
+test("sets the observed viewer IP on contact requests", () => {
+  const headers = { "x-site-viewer-ip": { value: "192.0.2.1" } };
+  expect(request("/api/contact", headers).headers["x-site-viewer-ip"].value).toBe("203.0.113.9");
+  expect(request("/api").headers).toEqual({});
 });

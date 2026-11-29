@@ -26,7 +26,7 @@ const event = (body: unknown, headers: Record<string, string> = {}) => ({
   headers: {
     origin: "https://alanmarcero.com",
     "content-type": "application/json",
-    "cloudfront-viewer-address": "203.0.113.9:4431",
+    "x-site-viewer-ip": "203.0.113.9",
     ...headers,
   },
 });
@@ -179,13 +179,16 @@ describe("validationError", () => {
 });
 
 describe("clientIp", () => {
-  it("reads the viewer address CloudFront forwards, IPv4 and IPv6", () => {
-    expect(clientIp({ headers: { "cloudfront-viewer-address": "198.51.100.4:5000" } })).toBe("198.51.100.4");
-    expect(clientIp({ headers: { "cloudfront-viewer-address": "2001:db8::1:443" } })).toBe("2001:db8::1");
+  it("reads the IP set by the CloudFront function, IPv4 and IPv6", () => {
+    expect(clientIp({ headers: { "x-site-viewer-ip": "198.51.100.4" } })).toBe("198.51.100.4");
+    expect(clientIp({ headers: { "x-site-viewer-ip": "2001:db8::1" } })).toBe("2001:db8::1");
   });
 
   it("falls back to the source IP", () => {
-    expect(clientIp({ requestContext: { http: { sourceIp: "192.0.2.1" } } })).toBe("192.0.2.1");
+    expect(clientIp({
+      headers: { "x-site-viewer-ip": "invalid" },
+      requestContext: { http: { sourceIp: "192.0.2.1" } },
+    })).toBe("192.0.2.1");
   });
 });
 
