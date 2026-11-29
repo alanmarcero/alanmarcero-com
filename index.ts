@@ -81,14 +81,17 @@ export type LambdaEvent = ContactEvent & {
   requestContext?: { http?: { method?: string; sourceIp?: string } };
 };
 
-const isContactRequest = (event: LambdaEvent): boolean => {
-  const method = event.requestContext?.http?.method ?? event.httpMethod;
-  const path = event.rawPath ?? event.path ?? "";
-  return method === "POST" && path.replace(/\/+$/, "").endsWith("/api/contact");
-};
-
 export const handler = async (event: LambdaEvent): Promise<APIGatewayProxyResult> => {
-  if (isContactRequest(event)) return handleContact(event);
+  const path = (event.rawPath ?? event.path ?? "").replace(/\/+$/, "");
+  if (path.endsWith("/api/contact")) {
+    const method = event.requestContext?.http?.method ?? event.httpMethod;
+    if (method === "POST") return handleContact(event);
+    return {
+      statusCode: 405,
+      headers: { ...RESPONSE_HEADERS, "Cache-Control": "no-store", Allow: "POST" },
+      body: JSON.stringify({ error: "Method Not Allowed" }),
+    };
+  }
 
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) return jsonResponse(500, { error: "Missing YOUTUBE_API_KEY" });
