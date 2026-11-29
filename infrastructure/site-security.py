@@ -12,7 +12,7 @@ import sys
 HOST = "alanmarcero.com"
 FUNCTION = "alanmarcero-clean-urls"
 CACHE_DISABLED = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
-CONTACT_HEADERS = ["CloudFront-Viewer-Address", "Origin", "Content-Type", "x-amz-content-sha256"]
+LAMBDA_ORIGIN_POLICY = "b689b0a8-53d0-40ab-baf2-68738e2966ac"
 PUBLIC_ACCESS_BLOCK = dict.fromkeys(
     ("BlockPublicAcls", "IgnorePublicAcls", "BlockPublicPolicy", "RestrictPublicBuckets"), True
 )
@@ -71,6 +71,14 @@ def verify_pages():
             raise RuntimeError(f"CloudFront GET {path} returned {status}")
 
 
+def contains_config(existing, expected):
+    if isinstance(expected, dict):
+        return isinstance(existing, dict) and all(
+            contains_config(existing.get(key), value) for key, value in expected.items()
+        )
+    return existing == expected
+
+
 def get_or_create(kind, config_key, config):
     name = config["Name"]
     response_key = config_key.removesuffix("Config")
@@ -81,23 +89,24 @@ def get_or_create(kind, config_key, config):
     for item in listing.get(list_key, {}).get("Items", []):
         item = item.get(response_key, item)
         if item.get(config_key, item)["Name"] == name:
-            if kind != "origin-access-control" and config != item[config_key]:
+            if not contains_config(item.get(config_key, item), config):
                 raise RuntimeError(f"The existing {kind} with this name has different settings")
             return item["Id"]
     result = aws("cloudfront", f"create-{kind}", f"--{kind}-config", json.dumps(config))
     return result[response_key]["Id"]
 
 
-def apply_edge(dist_id):
-    dist, etag = distribution(dist_id)
-    current = dist["DistributionConfig"]
-    updated = copy.deepcopy(current)
-    behavior = updated["DefaultCacheBehavior"]
+def attach_viewer_function(behavior, arn):
     associations = behavior.get("FunctionAssociations", {}).get("Items", [])
     for association in associations:
-        if association["EventType"] == "viewer-request" and not association["FunctionARN"].endswith("/" + FUNCTION):
-            raise RuntimeError("The default behavior already has a different viewer-request function")
+        if association["EventType"] == "viewer-request" and association["FunctionARN"] != arn:
+            raise RuntimeError("The behavior already has a different viewer-request function")
+    associations = [item for item in associations if item["EventType"] != "viewer-request"]
+    associations.append({"FunctionARN": arn, "EventType": "viewer-request"})
+    behavior["FunctionAssociations"] = {"Quantity": len(associations), "Items": associations}
 
+
+def apply_edge(dist_id):
     fn_config = json.dumps({"Comment": "Site clean URLs", "Runtime": "cloudfront-js-2.0"})
     source = Path(__file__).with_name("clean-urls.js").resolve()
     try:
@@ -114,10 +123,6 @@ def apply_edge(dist_id):
     published = aws("cloudfront", "publish-function", "--name", FUNCTION, "--if-match", written["ETag"])
     print("Clean URL function published.", flush=True)
     arn = published["FunctionSummary"]["FunctionMetadata"]["FunctionARN"]
-    associations = [item for item in associations if item["EventType"] != "viewer-request"]
-    associations.append({"FunctionARN": arn, "EventType": "viewer-request"})
-    behavior["FunctionAssociations"] = {"Quantity": len(associations), "Items": associations}
-
     security_headers = get_or_create("response-headers-policy", "ResponseHeadersPolicyConfig", {
         "Name": "alanmarcero-site-security-headers",
         "SecurityHeadersConfig": {
@@ -130,6 +135,13 @@ def apply_edge(dist_id):
             "FrameOptions": {"FrameOption": "SAMEORIGIN", "Override": True},
         },
     })
+    # Publishing an associated function can change the distribution's ETag.
+    aws("cloudfront", "wait", "distribution-deployed", "--id", dist_id)
+    dist, etag = distribution(dist_id)
+    current = dist["DistributionConfig"]
+    updated = copy.deepcopy(current)
+    behavior = updated["DefaultCacheBehavior"]
+    attach_viewer_function(behavior, arn)
     behavior.update(ViewerProtocolPolicy="redirect-to-https", ResponseHeadersPolicyId=security_headers)
     apply_config(dist_id, current, updated, etag)
     status, headers = request(HOST, "/", tls=False)
@@ -152,17 +164,12 @@ def apply_contact(dist_id):
     paths = {item["PathPattern"]: item for item in updated["CacheBehaviors"]["Items"]}
     if any(path not in paths for path in ("/api", "/api/contact")):
         raise RuntimeError("The expected API cache behaviors are missing")
-    policy = get_or_create("origin-request-policy", "OriginRequestPolicyConfig", {
-        "Name": "alanmarcero-contact-viewer-address",
-        "HeadersConfig": {
-            "HeaderBehavior": "whitelist",
-            "Headers": {"Quantity": len(CONTACT_HEADERS), "Items": CONTACT_HEADERS},
-        },
-        "CookiesConfig": {"CookieBehavior": "none"},
-        "QueryStringsConfig": {"QueryStringBehavior": "none"},
-    })
+    published = aws("cloudfront", "describe-function", "--name", FUNCTION, "--stage", "LIVE")
+    arn = published["FunctionSummary"]["FunctionMetadata"]["FunctionARN"]
     for path in ("/api", "/api/contact"):
-        paths[path]["OriginRequestPolicyId"] = policy
+        paths[path]["OriginRequestPolicyId"] = LAMBDA_ORIGIN_POLICY
+        paths[path]["ViewerProtocolPolicy"] = "https-only"
+    attach_viewer_function(paths["/api/contact"], arn)
     paths["/api/contact"]["CachePolicyId"] = CACHE_DISABLED
     # Disable older TTL and forwarding fields when the existing behavior uses legacy settings.
     for key in ("ForwardedValues", "MinTTL", "DefaultTTL", "MaxTTL"):
@@ -172,7 +179,7 @@ def apply_contact(dist_id):
         status, headers = request(HOST, "/api/contact", method="OPTIONS")
         if status != 405 or headers.get("allow") != "POST":
             raise RuntimeError(f"Contact method handling returned {status}")
-        body = b"{}"
+        body = b"{"
         status, headers = request(HOST, "/api/contact", method="POST", body=body, headers={
             "Content-Type": "application/json",
             "Origin": f"https://{HOST}",
@@ -265,7 +272,6 @@ def check_access(dist_id, bucket):
         f"arn:aws:s3:::{bucket}": ["s3:GetBucketPolicy", "s3:PutBucketPolicy", "s3:PutBucketPublicAccessBlock"],
         "*": [
             "cloudfront:ListResponseHeadersPolicies", "cloudfront:CreateResponseHeadersPolicy",
-            "cloudfront:ListOriginRequestPolicies", "cloudfront:CreateOriginRequestPolicy",
             "cloudfront:ListOriginAccessControls", "cloudfront:CreateOriginAccessControl",
         ],
     }

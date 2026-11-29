@@ -7,7 +7,11 @@ function handler(event) {
     return { statusCode: 400, statusDescription: "Bad Request" };
   }
 
-  // /api uses a separate cache behavior; skip defensively anyway.
+  if (uri.replace(/\/+$/, '') === '/api/contact') {
+    request.headers['x-site-viewer-ip'] = { value: event.viewer.ip };
+  }
+
+  // API requests keep their original path.
   if (uri.indexOf('/api') === 0) return request;
 
   // Root and index.html: leave alone.

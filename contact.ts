@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { isIP } from "node:net";
 import type { SESv2Client } from "@aws-sdk/client-sesv2";
 import type { APIGatewayProxyResult } from "aws-lambda";
 
@@ -129,11 +130,10 @@ const header = (event: ContactEvent, name: string): string | undefined => {
   return headers[name] ?? Object.entries(headers).find(([k]) => k.toLowerCase() === name)?.[1];
 };
 
-// CloudFront forwards the viewer's address in CloudFront-Viewer-Address
-// ("ip:port"); behind it, the Function URL's sourceIp is the edge's.
+// The viewer-request function overwrites this header before CloudFront signs the origin request.
 export const clientIp = (event: ContactEvent): string => {
-  const viewer = header(event, "cloudfront-viewer-address");
-  if (viewer) return viewer.slice(0, viewer.lastIndexOf(":")) || viewer;
+  const viewer = header(event, "x-site-viewer-ip");
+  if (viewer && isIP(viewer)) return viewer;
   return event.requestContext?.http?.sourceIp ?? "unknown";
 };
 
