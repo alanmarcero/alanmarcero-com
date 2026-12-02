@@ -61,11 +61,13 @@ export const patchBanks = [
   },
   {
     name: 'Roland SH-01A',
-    instruments: ['Roland SH-01A'],
+    instruments: ['Roland SH-01A', 'OpenAM-01'],
     hardware: [
       { name: 'Roland SH-01A', url: 'https://www.roland.com/us/products/sh-01a/' },
     ],
-    software: [],
+    software: [
+      { name: 'OpenAM-01 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM01' },
+    ],
     formats: ['.PRM'],
     description: '64 trance, EDM, and synthwave patches. Basses, leads, pads, and plucks for Roland\'s SH-101 Boutique.',
     count: 64,
@@ -114,12 +116,14 @@ export const patchBanks = [
   },
   {
     name: 'Moog Slim Phatty and Little Phatty',
-    instruments: ['Moog Slim Phatty', 'Moog Little Phatty', 'Little Phatty Stage II'],
+    instruments: ['Moog Slim Phatty', 'Moog Little Phatty', 'Little Phatty Stage II', 'OpenAM-SP'],
     hardware: [
       { name: 'Moog Slim Phatty', url: 'https://www.moogmusic.com/downloads/slim-phatty' },
       { name: 'Moog Little Phatty (Tribute, Stage, Stage II)', url: 'https://www.moogmusic.com/downloads/little-phatty' },
     ],
-    software: [],
+    software: [
+      { name: 'OpenAM-SP (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-SP' },
+    ],
     formats: ['.syx'],
     description: '100 trance patches: 45 basses, 45 leads, and 10 plucks for Moog Slim Phatty and Little Phatty (Tribute, Stage, Stage II) hardware.',
     count: 100,
@@ -152,11 +156,13 @@ export const patchBanks = [
   },
   {
     name: 'Roland JP-08',
-    instruments: ['Roland JP-08'],
+    instruments: ['Roland JP-08', 'OpenAM-08'],
     hardware: [
       { name: 'Roland JP-08', url: 'https://www.roland.com/us/products/jp-08/' },
     ],
-    software: [],
+    software: [
+      { name: 'OpenAM-08 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM08' },
+    ],
     formats: ['.PRM'],
     description: '88 trance and synthwave patches for Roland\'s Jupiter-8 Boutique module. Basses, leads, pads, and plucks.',
     count: 88,

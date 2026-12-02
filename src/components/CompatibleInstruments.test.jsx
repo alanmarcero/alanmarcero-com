@@ -25,6 +25,18 @@ describe('CompatibleInstruments', () => {
       'href',
       'https://github.com/dsp56300/gearmulator'
     );
+    expect(screen.getByRole('link', { name: 'OpenAM-01 (GitHub)' })).toHaveAttribute(
+      'href',
+      'https://github.com/alanmarcero/OpenAM01'
+    );
+    expect(screen.getByRole('link', { name: 'OpenAM-08 (GitHub)' })).toHaveAttribute(
+      'href',
+      'https://github.com/alanmarcero/OpenAM08'
+    );
+    expect(screen.getByRole('link', { name: 'OpenAM-SP (GitHub)' })).toHaveAttribute(
+      'href',
+      'https://github.com/alanmarcero/OpenAM-SP'
+    );
     expect(screen.queryByText('Audio Demo MIDIs')).not.toBeInTheDocument();
   });
 
