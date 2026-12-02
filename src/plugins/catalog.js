@@ -82,6 +82,16 @@ export const PLUGINS = [
     name: 'openFruit',
     summary: 'A step sequencer and sample player that arranges four pages into a song.',
   },
+  {
+    repo: 'OpenAM01',
+    name: 'OpenAM-01',
+    summary: 'SH-01A-inspired polysynth with 24 voices, dot-matrix LCD, arpeggio, 100-step sequencer, and .PRM patch loading.',
+  },
+  {
+    repo: 'OpenAM08',
+    name: 'OpenAM-08',
+    summary: 'JP-08-inspired dual-part polysynth with 24 voices, 16-step sequencer, JUNO-106 and CE-1 choruses, and .PRM backup loading.',
+  },
 ].map((plugin) => ({
   ...plugin,
   repoUrl: repoUrl(plugin.repo),
