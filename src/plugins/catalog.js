@@ -92,6 +92,11 @@ export const PLUGINS = [
     name: 'OpenAM-08',
     summary: 'JP-08-inspired dual-part polysynth with 24 voices, 16-step sequencer, JUNO-106 and CE-1 choruses, and .PRM backup loading.',
   },
+  {
+    repo: 'OpenAM-SP',
+    name: 'OpenAM-SP',
+    summary: 'Slim Phatty-inspired monosynth with optional poly mode, dot-matrix LCD, arpeggiator, and hardware SysEx dump loading and saving.',
+  },
 ].map((plugin) => ({
   ...plugin,
   repoUrl: repoUrl(plugin.repo),
