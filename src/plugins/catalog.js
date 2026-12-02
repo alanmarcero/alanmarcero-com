@@ -85,17 +85,17 @@ export const PLUGINS = [
   {
     repo: 'OpenAM01',
     name: 'OpenAM-01',
-    summary: 'SH-01A-inspired polysynth with 24 voices, dot-matrix LCD, arpeggio, 100-step sequencer, and .PRM patch loading.',
+    summary: 'SH-01A-inspired polysynth pre-loaded with my 64-patch SH-01A bank, with 24 voices, dot-matrix LCD, arpeggio, 100-step sequencer, and .PRM patch loading.',
   },
   {
     repo: 'OpenAM08',
     name: 'OpenAM-08',
-    summary: 'JP-08-inspired dual-part polysynth with 24 voices, 16-step sequencer, JUNO-106 and CE-1 choruses, and .PRM backup loading.',
+    summary: 'JP-08-inspired dual-part polysynth pre-loaded with my JP-08 patch bank (64 patches, 8 patch presets, 16 patterns), with 24 voices, JUNO-106 and CE-1 choruses, and .PRM backup loading.',
   },
   {
     repo: 'OpenAM-SP',
     name: 'OpenAM-SP',
-    summary: 'Slim Phatty-inspired monosynth with optional poly mode, dot-matrix LCD, arpeggiator, and hardware SysEx dump loading and saving.',
+    summary: 'Slim Phatty-inspired monosynth pre-loaded with my 100-patch Slim Phatty bank, with optional poly mode, dot-matrix LCD, arpeggiator, and hardware SysEx dump loading and saving.',
   },
 ].map((plugin) => ({
   ...plugin,
