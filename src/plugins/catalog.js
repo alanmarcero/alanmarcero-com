@@ -1,4 +1,4 @@
-const MANAGER_RELEASE = 'https://github.com/alanmarcero/alan-m-OpenVSTManager/releases/latest';
+const MANAGER_RELEASE = 'https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest';
 
 const repoUrl = (repo) => `https://github.com/alanmarcero/${repo}`;
 const releasesUrl = (repo) => `https://github.com/alanmarcero/${repo}/releases/latest`;
@@ -18,82 +18,82 @@ export const BETA_NOTE = 'All plugins are in beta. The macOS and Linux builds ar
 
 export const PLUGINS = [
   {
-    repo: 'openEDMKick',
+    repo: 'openEDMKick-releases',
     name: 'openKicker',
     summary: 'Pitched trance kicks and layered drum hits. MIDI notes set the kick pitch.',
   },
   {
-    repo: 'openClapper',
+    repo: 'openClapper-releases',
     name: 'openClapper',
     summary: 'A pitched clap synthesizer with a tuned body, a flam of up to five hands, and a noise tail.',
   },
   {
-    repo: 'openHatter',
+    repo: 'openHatter-releases',
     name: 'openHatter',
     summary: 'A hi-hat synthesizer for trance and club drums.',
   },
   {
-    repo: 'openSmacker',
+    repo: 'openSmacker-releases',
     name: 'openSmacker',
     summary: 'Pitched trance percussion for snares, bells, toms, and rim smacks.',
   },
   {
-    repo: 'openEDMDelay',
+    repo: 'openEDMDelay-releases',
     name: 'openEDMDelay',
     summary: 'Beat-synced echoes built from eight taps.',
   },
   {
-    repo: 'openEDMFilter',
+    repo: 'openEDMFilter-releases',
     name: 'openEDMFilter',
     summary: 'A dual filter for transitions and resonant builds.',
   },
   {
-    repo: 'openDucker',
+    repo: 'openDucker-releases',
     name: 'openDucker',
     summary: 'Automatic volume ducking and sidechain effects for a bass, pad, lead, or bus.',
   },
   {
-    repo: 'openGlitchFX',
+    repo: 'openGlitchFX-releases',
     name: 'openGlitchFX',
     summary: 'Beat-synced glitches placed on a 32-step sequencer.',
   },
   {
-    repo: 'openSausage',
+    repo: 'openSausage-releases',
     name: 'openSausage',
     summary: 'Saturation, reverb, a rising pitch, and stereo width, in that order.',
   },
   {
-    repo: 'openWallLimiter',
+    repo: 'openWallLimiter-releases',
     name: 'openWallLimiter',
     summary: 'A mastering limiter for peaks and loudness at the end of a mix.',
   },
   {
-    repo: 'openTunerEQ',
+    repo: 'openTunerEQ-releases',
     name: 'openTunerEQ',
     summary: 'A five-band equalizer with note snapping and a live spectrum.',
   },
   {
-    repo: 'openBassSpace',
+    repo: 'openBassSpace-releases',
     name: 'openBassSpace',
     summary: 'Separate stereo width for the bass and for the band above a crossover.',
   },
   {
-    repo: 'openFruit',
+    repo: 'openFruit-releases',
     name: 'openFruit',
     summary: 'A step sequencer and sample player that arranges four pages into a song.',
   },
   {
-    repo: 'OpenAM01',
+    repo: 'OpenAM01-releases',
     name: 'OpenAM-01',
     summary: 'SH-01A-inspired polysynth pre-loaded with my 64-patch SH-01A bank, with 24 voices, dot-matrix LCD, arpeggio, 100-step sequencer, and .PRM patch loading.',
   },
   {
-    repo: 'OpenAM08',
+    repo: 'OpenAM08-releases',
     name: 'OpenAM-08',
     summary: 'JP-08-inspired dual-part polysynth pre-loaded with my JP-08 patch bank (64 patches, 8 patch presets, 16 patterns), with 24 voices, JUNO-106 and CE-1 choruses, and .PRM backup loading.',
   },
   {
-    repo: 'OpenAM-SP',
+    repo: 'OpenAM-SP-releases',
     name: 'OpenAM-SP',
     summary: 'Slim Phatty-inspired monosynth pre-loaded with my 100-patch Slim Phatty bank, with optional poly mode, dot-matrix LCD, arpeggiator, and hardware SysEx dump loading and saving.',
   },

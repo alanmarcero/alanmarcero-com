@@ -50,13 +50,13 @@ describe('PluginsPage', () => {
     window.sessionStorage?.clear();
     const originalFetch = global.fetch;
     global.fetch = jest.fn((url) => {
-      if (String(url).includes('/openEDMKick/releases/latest')) {
+      if (String(url).includes('/openEDMKick-releases/releases/latest')) {
         return Promise.resolve({
           ok: true,
           json: () =>
             Promise.resolve({
               tag_name: 'v3.10.0',
-              html_url: 'https://github.com/alanmarcero/openEDMKick/releases/tag/v3.10.0',
+              html_url: 'https://github.com/alanmarcero/openEDMKick-releases/releases/tag/v3.10.0',
               body: '- Zero-delay feedback SVF filters\n\n![shot](https://example.com/shot.png)',
             }),
         });
