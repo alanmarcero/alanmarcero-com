@@ -97,6 +97,11 @@ export const PLUGINS = [
     name: 'OpenAM-SP',
     summary: 'Slim Phatty-inspired monosynth pre-loaded with my 100-patch Slim Phatty bank, with optional poly mode, dot-matrix LCD, arpeggiator, and hardware SysEx dump loading and saving.',
   },
+  {
+    repo: 'OpenAM-R2-releases',
+    name: 'OpenAM-R2',
+    summary: "Prophet Rev2-inspired bi-timbral polysynth pre-loaded with my 128-patch Prophet '08 bank (with '08 mode), 24 voices, and Prophet '08 and Rev2 SysEx patch loading and saving.",
+  },
 ].map((plugin) => ({
   ...plugin,
   repoUrl: repoUrl(plugin.repo),

@@ -27,15 +27,19 @@ describe('CompatibleInstruments', () => {
     );
     expect(screen.getByRole('link', { name: 'OpenAM-01 (GitHub)' })).toHaveAttribute(
       'href',
-      'https://github.com/alanmarcero/OpenAM01'
+      'https://github.com/alanmarcero/OpenAM01-releases'
     );
     expect(screen.getByRole('link', { name: 'OpenAM-08 (GitHub)' })).toHaveAttribute(
       'href',
-      'https://github.com/alanmarcero/OpenAM08'
+      'https://github.com/alanmarcero/OpenAM08-releases'
     );
     expect(screen.getByRole('link', { name: 'OpenAM-SP (GitHub)' })).toHaveAttribute(
       'href',
-      'https://github.com/alanmarcero/OpenAM-SP'
+      'https://github.com/alanmarcero/OpenAM-SP-releases'
+    );
+    expect(screen.getByRole('link', { name: 'OpenAM-R2 (GitHub)' })).toHaveAttribute(
+      'href',
+      'https://github.com/alanmarcero/OpenAM-R2-releases'
     );
     expect(screen.queryByText('Audio Demo MIDIs')).not.toBeInTheDocument();
   });

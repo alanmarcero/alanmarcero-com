@@ -1,7 +1,7 @@
 export const patchBanks = [
   {
     name: 'Sequential Prophet 08 and Rev2',
-    instruments: ['Prophet 08', 'Prophet Rev2', 'Mopho', 'Mopho SE', 'Tetra', 'Mopho x4', 'Profit-08 (mpc-vst-profit8)'],
+    instruments: ['Prophet 08', 'Prophet Rev2', 'Mopho', 'Mopho SE', 'Tetra', 'Mopho x4', 'Profit-08 (mpc-vst-profit8)', 'OpenAM-R2'],
     hardware: [
       { name: 'Sequential Prophet 08 (Keyboard, PE, Module)', url: 'https://sequential.com/prophet-08-keyboard/' },
       { name: 'Prophet Rev2 (8-voice, 16-voice)', url: 'https://sequential.com/hybrid-analog/prophet-rev2/' },
@@ -10,10 +10,11 @@ export const patchBanks = [
       { name: 'DSI Mopho x4', url: 'https://sequential.com/' },
     ],
     software: [
+      { name: 'OpenAM-R2 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-R2-releases' },
       { name: 'Profit-08 (mpc-vst-profit8, GitHub)', url: 'https://github.com/sd88me/mpc-vst-profit8' },
     ],
     formats: ['.syx', '.mid'],
-    description: '128 trance and synthwave patches for Prophet 08, Rev2, Mopho, Mopho SE, Tetra, Mopho x4, and the open-source Profit-08 (mpc-vst-profit8) VST.',
+    description: '128 trance and synthwave patches for Prophet 08, Rev2, Mopho, Mopho SE, Tetra, Mopho x4, OpenAM-R2, and the open-source Profit-08 (mpc-vst-profit8) VST.',
     count: 128,
     audioDemo: ['senhvxSN3PU', 'QIDyiavaK2M'],
     downloadLink: '/banks/Alan-M_Prophet_08_Patches.zip',
@@ -66,7 +67,7 @@ export const patchBanks = [
       { name: 'Roland SH-01A', url: 'https://www.roland.com/us/products/sh-01a/' },
     ],
     software: [
-      { name: 'OpenAM-01 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM01' },
+      { name: 'OpenAM-01 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM01-releases' },
     ],
     formats: ['.PRM'],
     description: '64 trance, EDM, and synthwave patches. Basses, leads, pads, and plucks for Roland\'s SH-101 Boutique.',
@@ -122,7 +123,7 @@ export const patchBanks = [
       { name: 'Moog Little Phatty (Tribute, Stage, Stage II)', url: 'https://www.moogmusic.com/downloads/little-phatty' },
     ],
     software: [
-      { name: 'OpenAM-SP (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-SP' },
+      { name: 'OpenAM-SP (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-SP-releases' },
     ],
     formats: ['.syx'],
     description: '100 trance patches: 45 basses, 45 leads, and 10 plucks for Moog Slim Phatty and Little Phatty (Tribute, Stage, Stage II) hardware.',
@@ -161,7 +162,7 @@ export const patchBanks = [
       { name: 'Roland JP-08', url: 'https://www.roland.com/us/products/jp-08/' },
     ],
     software: [
-      { name: 'OpenAM-08 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM08' },
+      { name: 'OpenAM-08 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM08-releases' },
     ],
     formats: ['.PRM'],
     description: '88 trance and synthwave patches for Roland\'s Jupiter-8 Boutique module. Basses, leads, pads, and plucks.',
