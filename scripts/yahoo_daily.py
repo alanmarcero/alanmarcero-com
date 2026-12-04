@@ -27,6 +27,8 @@ Three things that will bite whoever changes this next:
 """
 
 import json
+import shutil
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -76,12 +78,26 @@ def plausible(value, before, after):
 # -- edges ----------------------------------------------------------------
 
 def get(url, attempts=4):
+    curl = shutil.which('curl')
     for attempt in range(attempts):
         try:
             request = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(request, timeout=60) as response:
                 return json.loads(response.read())
-        except (urllib.error.HTTPError, urllib.error.URLError):
+        except urllib.error.HTTPError as err:
+            # Yahoo Finance occasionally rate-limits Python urllib's TLS fingerprint with 429;
+            # fall back to system curl when available before backing off.
+            if err.code == 429 and curl:
+                res = subprocess.run(
+                    [curl, '-fsSL', '-A', HEADERS['User-Agent'], '-H', 'Accept: application/json', url],
+                    capture_output=True, text=True, timeout=60,
+                )
+                if res.returncode == 0:
+                    return json.loads(res.stdout)
+            if attempt == attempts - 1:
+                raise
+            time.sleep(1.5 * (2 ** attempt))
+        except urllib.error.URLError:
             if attempt == attempts - 1:
                 raise
             time.sleep(1.5 * (2 ** attempt))
