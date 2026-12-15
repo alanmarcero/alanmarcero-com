@@ -217,12 +217,10 @@ function scheduleStringForState(state, earlyClose) {
 export function marketStateFromYahoo(yahooState) {
   switch ((yahooState || '').toUpperCase()) {
     case 'PRE':
-    case 'PREPRE':
       return MARKET_STATE.PRE_MARKET;
     case 'REGULAR':
       return MARKET_STATE.OPEN;
     case 'POST':
-    case 'POSTPOST':
       return MARKET_STATE.AFTER_HOURS;
     default:
       return MARKET_STATE.CLOSED;

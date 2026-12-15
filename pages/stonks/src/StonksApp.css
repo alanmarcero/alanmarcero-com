@@ -548,18 +548,26 @@ button {
 .st-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 36px;
-  padding: 6px 11px;
+  padding: 5px 9px;
   border-radius: 999px;
   border: 1px solid var(--st-line-strong);
   background: var(--st-surface);
   color: var(--st-ink);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
   transition: background 140ms ease, border-color 140ms ease;
+}
+
+@media (min-width: 440px) {
+  .st-pill-btn {
+    gap: 5px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
 }
 
 .st-pill-btn:hover {
@@ -690,6 +698,8 @@ button {
   min-height: 360px;
   -webkit-overflow-scrolling: touch;
   background: var(--st-bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-line-strong) transparent;
 }
 
 .st-table-scroll--stats {
@@ -1202,6 +1212,11 @@ th[aria-sort="descending"] .st-th__arrow {
   scrollbar-width: none;
 }
 
+.st-stat-chips-row .st-chip {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .st-stat-chips-row::-webkit-scrollbar {
   display: none;
 }
@@ -1222,12 +1237,20 @@ th[aria-sort="descending"] .st-th__arrow {
 }
 
 .st-stat-label-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: none;
   background: transparent;
   padding: 2px 0;
   font-weight: 600;
   color: var(--st-ink);
   text-align: left;
+}
+
+.st-stat-inline-trend {
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .st-stat-label-btn--on {
