@@ -16,12 +16,12 @@ function formatStatNumber(val, col) {
     return val >= 1000 ? `$${(val / 1000).toFixed(1)}T` : `$${Math.round(val)}B`;
   }
   if (col.type === 'days' || col.type === 'streak') return `${Math.round(val)}`;
-  if (col.type === 'ratio') return val.toFixed(1);
+  if (col.type === 'ratio' || col.type === 'rsi') return val.toFixed(1);
   return `${val >= 0 ? '+' : ''}${val.toFixed(1)}%`;
 }
 
 /**
- * Per-column filter sheet accessible from ANY of the 26 column headers (or from FiltersSheet).
+ * Per-column filter sheet accessible from ANY of the 27 column headers (or from FiltersSheet).
  * Unified with quick preset filters (cap floor, P/E band, symbol type/pins, MA tri-state, vs SPY)
  * so preset chips and column headers stay 100% in sync.
  */
@@ -272,6 +272,9 @@ export default function ColumnFilterSheet({
           )}
           {col.type === 'streak' && (
             <p className="st-field-hint">Signed periods since crossover: positive = above average, negative = below.</p>
+          )}
+          {col.type === 'rsi' && (
+            <p className="st-field-hint">Filters by 14-day Daily RSI (0–100); displays Daily / Weekly RSI.</p>
           )}
         </div>
       )}

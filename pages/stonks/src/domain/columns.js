@@ -1,11 +1,12 @@
 /**
  * Single source of truth for every table column in Stonks:
- * Leading (4) + Performance (12) + Moving Averages (10) = 26 sortable & filterable columns.
+ * Leading (4) + Performance (12) + Moving Averages (11) = 27 sortable & filterable columns.
  */
 
 import {
   formatForwardPE,
   formatMarketCap,
+  formatRSIPair,
   formatSignedPercent,
   formatStreak,
   priceChangeTone,
@@ -20,6 +21,13 @@ function percentTone(value, isGreen) {
 function streakTone(rawStreak) {
   if (rawStreak === null || rawStreak === undefined || rawStreak === 0) return 'neutral';
   return rawStreak > 0 ? 'green' : 'red';
+}
+
+function rsiTone(dailyRSI) {
+  if (dailyRSI === null || dailyRSI === undefined || !Number.isFinite(dailyRSI)) return 'neutral';
+  if (dailyRSI <= 30) return 'green';
+  if (dailyRSI >= 70) return 'red';
+  return 'neutral';
 }
 
 function makePercentColumn({
@@ -233,6 +241,24 @@ export const MOVING_AVERAGE_COLUMNS = [
   makeStreakColumn({ id: 'ema5wWeeks', label: 'E-5W-Weeks', page: 'movingAverages', valueKey: 'ema5wStreakWeeks', unitLabel: 'wks' }),
   makeStreakColumn({ id: 'ema5mMonths', label: 'E-5M-Months', page: 'movingAverages', valueKey: 'ema5mStreakMonths', unitLabel: 'mos' }),
   makeStreakColumn({ id: 'ema5qQuarters', label: 'E-5Q-Quarters', page: 'movingAverages', valueKey: 'ema5qStreakQuarters', unitLabel: 'qtrs' }),
+  {
+    id: 'dailyRSI',
+    label: 'D-RSI/W-RSI',
+    page: 'movingAverages',
+    type: 'rsi',
+    unit: '',
+    defaultDirection: 'desc',
+    quickModes: [
+      { id: 'oversold', label: 'Oversold (≤ 30)', tone: 'green' },
+      { id: 'overbought', label: 'Overbought (≥ 70)', tone: 'red' },
+      { id: 'bullish', label: 'Bullish (≥ 50)', tone: 'green' },
+      { id: 'bearish', label: 'Bearish (< 50)', tone: 'red' },
+    ],
+    getValue: (q) => (q ? q.dailyRSI : null),
+    getSortKey: (q) => (q ? q.dailyRSI : null),
+    format: (q) => (q ? (formatRSIPair(q.dailyRSI, q.weeklyRSI) ?? '') : ''),
+    getTone: (q) => (q ? rsiTone(q.dailyRSI) : 'neutral'),
+  },
 ];
 
 export const ALL_COLUMNS = [

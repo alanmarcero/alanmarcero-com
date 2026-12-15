@@ -90,6 +90,26 @@ export function periodsSinceSMACrossover(closes, period = 200) {
   return currentlyAbove ? run : -run;
 }
 
+// --- RSI (14-period Wilder) ---
+
+export function calculateRSI(closes, period = 14) {
+  if (!closes || period <= 0 || closes.length <= period) return null;
+  const deltas = closes.slice(1).map((close, idx) => close - closes[idx]);
+  const seed = deltas.slice(0, period);
+  const initialGain = seed.reduce((sum, d) => sum + Math.max(d, 0), 0) / period;
+  const initialLoss = seed.reduce((sum, d) => sum + Math.max(-d, 0), 0) / period;
+  const { avgGain, avgLoss } = deltas.slice(period).reduce(
+    (acc, d) => ({
+      avgGain: (acc.avgGain * (period - 1) + Math.max(d, 0)) / period,
+      avgLoss: (acc.avgLoss * (period - 1) + Math.max(-d, 0)) / period,
+    }),
+    { avgGain: initialGain, avgLoss: initialLoss },
+  );
+  if (avgLoss <= 0) return avgGain > 0 ? 100 : 50;
+  const rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
+}
+
 // --- Trailing Performance, High Recency, YTD, Bear History ---
 
 export const lookbackSecondsYears = (years) => Math.trunc(years * 365.25 * SECONDS_PER_DAY);
@@ -166,6 +186,7 @@ export function buildDailyMetrics(closes, timestamps, now = new Date()) {
     highestCloseDate: highestCloseTimestamp(last252, last252Ts),
     lowestClose,
     dailyEMA: calculateEMA(closes, 5),
+    dailyRSI: calculateRSI(closes, 14),
     sma200: calculateSMA(closes, 200),
     perf2_5YStartPrice: ref2_5Y ?? INSUFFICIENT_HISTORY_SENTINEL,
     sma200StreakDays: periodsSinceSMACrossover(closes, 200),
@@ -247,6 +268,7 @@ export function buildWeeklyMetrics(rawCloses, rawTimestamps, now = new Date()) {
 
   return {
     weekEMA: calculateEMA(closes, 5),
+    weeklyRSI: calculateRSI(closes, 14),
     week200SMA: calculateSMA(closes, 200),
     week20SMA: calculateSMA(closes, 20),
     perf2WStartPrice: orSentinel(referenceClose(closes, timestamps, lookbackSecondsWeeks(2))),
@@ -301,6 +323,15 @@ export function formatMarketCap(value) {
 export function formatForwardPE(value) {
   if (value === null || value === undefined || value <= 0) return '--';
   return value.toFixed(1);
+}
+
+export function formatRSIPair(dailyRSI, weeklyRSI) {
+  const hasDaily = dailyRSI !== null && dailyRSI !== undefined && Number.isFinite(dailyRSI);
+  const hasWeekly = weeklyRSI !== null && weeklyRSI !== undefined && Number.isFinite(weeklyRSI);
+  if (!hasDaily && !hasWeekly) return null;
+  const dailyText = hasDaily ? dailyRSI.toFixed(1) : '--';
+  const weeklyText = hasWeekly ? weeklyRSI.toFixed(1) : '--';
+  return `${dailyText}/${weeklyText}`;
 }
 
 export function formatStreak(streak) {
@@ -427,7 +458,9 @@ export function enrichQuote(rawQuote, metrics, { cap, isEtf, name, now = new Dat
     highestClose,
     lowestClose,
     dailyEMA: daily?.dailyEMA ?? null,
+    dailyRSI: daily?.dailyRSI ?? null,
     weeklyEMA: weekly?.weekEMA ?? null,
+    weeklyRSI: weekly?.weeklyRSI ?? null,
     sma200: daily?.sma200 ?? null,
     sma200w: weekly?.week200SMA ?? null,
     sma20w: weekly?.week20SMA ?? null,

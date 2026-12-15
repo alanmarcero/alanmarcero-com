@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import BottomSheet from './BottomSheet';
 import {
+  ALL_COLUMNS,
   COLUMN_BY_ID,
   LEADING_COLUMNS,
   MOVING_AVERAGE_CHIP_IDS,
@@ -100,7 +101,7 @@ export default function FiltersSheet({
           className={`st-seg-tab${tab === 'columns' ? ' st-seg-tab--on' : ''}`}
           onClick={() => setTab('columns')}
         >
-          All Columns (26)
+          All Columns ({ALL_COLUMNS.length})
         </button>
       </div>
 
