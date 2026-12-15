@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
 /**
  * Mobile-first slide-up bottom sheet that adapts into a centered dialog on desktop.
- * Supports Escape / backdrop dismissal, focus management & restoration, and
- * touch swipe-down-to-dismiss on the drag handle / header.
+ * Supports Escape / backdrop dismissal, keyboard Tab focus trapping + focus restoration,
+ * CSS overscroll containment (no body layout shift), and touch swipe-down-to-dismiss.
  */
 export default function BottomSheet({
   open,
@@ -23,9 +32,7 @@ export default function BottomSheet({
 
   useEffect(() => {
     if (!open) return undefined;
-    const prevOverflow = document.body.style.overflow;
     const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    document.body.style.overflow = 'hidden';
 
     // Move focus into the dialog once on open for keyboard & screen-reader users
     panelRef.current?.focus({ preventScroll: true });
@@ -34,11 +41,31 @@ export default function BottomSheet({
       if (e.key === 'Escape') {
         e.stopPropagation();
         onCloseRef.current?.();
+        return;
+      }
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusables = [...panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR)]
+          .filter((el) => el.offsetParent !== null || el === document.activeElement);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          panelRef.current.focus();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || document.activeElement === panelRef.current) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
       if (prevFocus && document.contains(prevFocus)) {
         prevFocus.focus({ preventScroll: true });
@@ -69,7 +96,11 @@ export default function BottomSheet({
   };
 
   const dragStyle = dragOffset > 0
-    ? { transform: `translateY(${dragOffset}px)`, transition: 'none' }
+    ? {
+      transform: `translateY(${dragOffset}px)`,
+      opacity: Math.max(0.55, 1 - dragOffset / 320),
+      transition: 'none',
+    }
     : undefined;
 
   return (

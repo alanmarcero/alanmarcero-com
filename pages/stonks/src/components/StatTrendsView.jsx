@@ -31,6 +31,61 @@ const TONE_OPTIONS = [
   { id: 'neutral', label: 'Neutral' },
 ];
 
+const WINDOW_OPTIONS = [
+  { days: 5, label: '5D' },
+  { days: 15, label: '15D' },
+  { days: null, label: 'All' },
+];
+
+function DetailChart({ points, tone }) {
+  if (!points || points.length < 2) return null;
+  const vals = points.map((p) => p.value);
+  const min = Math.min(...vals);
+  const max = Math.max(...vals);
+  const range = max - min;
+  const w = 260;
+  const h = 54;
+  const padX = 4;
+  const padY = 6;
+  const innerW = w - padX * 2;
+  const innerH = h - padY * 2;
+  const stepX = innerW / (points.length - 1);
+
+  const coords = points.map((p, i) => {
+    const frac = range > 0 ? (p.value - min) / range : 0.5;
+    const x = padX + i * stepX;
+    const y = padY + (1 - frac) * innerH;
+    return { x, y, ...p };
+  });
+
+  const linePts = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+  const areaPath = `M ${coords[0].x.toFixed(1)} ${h - 2} `
+    + coords.map((c) => `L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ')
+    + ` L ${coords[coords.length - 1].x.toFixed(1)} ${h - 2} Z`;
+  const last = coords[coords.length - 1];
+
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      className={`st-detail-chart st-tone--${tone}`}
+      role="img"
+      aria-label={`Trend chart across ${points.length} sessions`}
+    >
+      <path d={areaPath} fill="currentColor" fillOpacity="0.12" />
+      <polyline
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={linePts}
+      />
+      <circle cx={coords[0].x} cy={coords[0].y} r="2.5" fill="currentColor" opacity="0.65" />
+      <circle cx={last.x} cy={last.y} r="3.4" fill="currentColor" />
+    </svg>
+  );
+}
+
 function Sparkline({ values, tone }) {
   if (!values || values.length < 2) return <span className="st-spark-empty">—</span>;
   const min = Math.min(...values);
@@ -79,6 +134,7 @@ export default function StatTrendsView({
   statHistory,
   statFilters,
   statSort,
+  scrollRef: externalScrollRef,
   onSetStatFilter,
   onClearStatFilters,
   onSortStat,
@@ -86,11 +142,23 @@ export default function StatTrendsView({
 }) {
   const [expandedId, setExpandedId] = useState(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
-  const scrollRef = useRef(null);
+  const [windowDays, setWindowDays] = useState(null); // null = All, 15 = 15D, 5 = 5D
+  const internalScrollRef = useRef(null);
+  const scrollRef = externalScrollRef || internalScrollRef;
+
+  const allHistoryDays = useMemo(() => Object.keys(statHistory || {}).sort(), [statHistory]);
+
+  const scopedHistory = useMemo(() => {
+    if (!windowDays || allHistoryDays.length <= windowDays) return statHistory;
+    const kept = allHistoryDays.slice(-windowDays);
+    const out = {};
+    for (const d of kept) out[d] = statHistory[d];
+    return out;
+  }, [statHistory, allHistoryDays, windowDays]);
 
   const table = useMemo(
-    () => buildStatTrendsTable(marketStats, statHistory),
-    [marketStats, statHistory],
+    () => buildStatTrendsTable(marketStats, scopedHistory),
+    [marketStats, scopedHistory],
   );
 
   const visibleRows = useMemo(
@@ -103,7 +171,7 @@ export default function StatTrendsView({
     const el = scrollRef.current;
     if (!el) return;
     el.scrollLeft = el.scrollWidth;
-  }, [table.days.length]);
+  }, [table.days.length, scrollRef]);
 
   const activeStatChips = useMemo(() => {
     const chips = [];
@@ -194,6 +262,34 @@ export default function StatTrendsView({
     || table.rows.find((r) => r.id === expandedId)
     || null;
 
+  const expandedSummary = useMemo(() => {
+    if (!expandedStat) return null;
+    const pts = [];
+    for (const day of table.days) {
+      const v = expandedStat.dayValues?.[day];
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        pts.push({ day, value: v });
+      }
+    }
+    if (expandedStat.nowValue != null && Number.isFinite(expandedStat.nowValue)) {
+      const lastDay = pts[pts.length - 1];
+      if (!lastDay || Math.abs(lastDay.value - expandedStat.nowValue) > 0.01) {
+        pts.push({ day: 'Now', value: expandedStat.nowValue });
+      }
+    }
+    if (pts.length === 0) return { pts: [], high: null, low: null, delta: null };
+    let high = pts[0];
+    let low = pts[0];
+    for (const p of pts) {
+      if (p.value > high.value) high = p;
+      if (p.value < low.value) low = p;
+    }
+    const delta = expandedStat.nowValue != null && expandedStat.startValue != null
+      ? expandedStat.nowValue - expandedStat.startValue
+      : null;
+    return { pts, high, low, delta };
+  }, [expandedStat, table.days]);
+
   const renderSortHeader = (columnId, label, extraClass = '') => {
     const isSorted = statSort?.columnId === columnId;
     const ariaSort = isSorted
@@ -271,6 +367,21 @@ export default function StatTrendsView({
               {c.label}
             </button>
           ))}
+          {allHistoryDays.length > 5 && (
+            <div className="st-window-seg" role="group" aria-label="History window">
+              {WINDOW_OPTIONS.map((opt) => (
+                <button
+                  key={opt.label}
+                  type="button"
+                  className={`st-chip st-chip--sm${windowDays === opt.days ? ' st-chip--on' : ''}`}
+                  aria-pressed={windowDays === opt.days}
+                  onClick={() => setWindowDays(opt.days)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
           {statSort?.columnId && (
             <button type="button" className="st-chip st-chip--sm" onClick={onClearStatSort}>
               Default order ✕
@@ -430,6 +541,11 @@ export default function StatTrendsView({
             <span className={`st-mono st-tone--${priceChangeTone(expandedStat.nowColorValue)}`}>
               {formatMarketStatValue(expandedStat.nowValue, expandedStat.style)}
             </span>
+            {expandedSummary?.delta !== null && expandedSummary?.delta !== undefined && (
+              <span className={`st-stat-explain__delta st-mono st-tone--${priceChangeTone(expandedStat.trendColorValue)}`}>
+                {expandedSummary.delta >= 0 ? '+' : ''}{expandedSummary.delta.toFixed(1)} vs Start
+              </span>
+            )}
             <button
               type="button"
               className="st-icon-btn st-icon-btn--sm"
@@ -439,6 +555,31 @@ export default function StatTrendsView({
               ✕
             </button>
           </div>
+          {expandedSummary && expandedSummary.pts.length >= 2 && (
+            <div className="st-stat-explain__chart-row">
+              <DetailChart
+                points={expandedSummary.pts}
+                tone={priceChangeTone(expandedStat.trendColorValue)}
+              />
+              <div className="st-stat-explain__stats st-mono">
+                {expandedSummary.high && (
+                  <span>
+                    High <strong>{formatMarketStatValue(expandedSummary.high.value, expandedStat.style)}</strong>{' '}
+                    ({expandedSummary.high.day === 'Now' ? 'Now' : formatDayHeader(expandedSummary.high.day)})
+                  </span>
+                )}
+                {expandedSummary.low && (
+                  <span>
+                    Low <strong>{formatMarketStatValue(expandedSummary.low.value, expandedStat.style)}</strong>{' '}
+                    ({expandedSummary.low.day === 'Now' ? 'Now' : formatDayHeader(expandedSummary.low.day)})
+                  </span>
+                )}
+                <span>
+                  Start <strong>{formatMarketStatValue(expandedStat.startValue, expandedStat.style)}</strong>
+                </span>
+              </div>
+            </div>
+          )}
           <p className="st-stat-explain__body">{expandedStat.help}</p>
           {expandedStat.symbol && (
             <a

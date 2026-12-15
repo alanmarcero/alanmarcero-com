@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import BottomSheet from './BottomSheet';
 import {
   COLUMN_BY_ID,
@@ -9,6 +10,16 @@ import { columnHasAnyFilter } from './TickerTable';
 const CAP_MODE_TO_FLOOR = { cap100: 100, cap250: 250, cap500: 500 };
 const PE_MODE_TO_BAND = { pe10to20: '10to20', pe10to30: '10to30', pe10plus: '10plus' };
 
+function formatStatNumber(val, col) {
+  if (val === null || val === undefined || !Number.isFinite(val)) return '--';
+  if (col.type === 'cap') {
+    return val >= 1000 ? `$${(val / 1000).toFixed(1)}T` : `$${Math.round(val)}B`;
+  }
+  if (col.type === 'days' || col.type === 'streak') return `${Math.round(val)}`;
+  if (col.type === 'ratio') return val.toFixed(1);
+  return `${val >= 0 ? '+' : ''}${val.toFixed(1)}%`;
+}
+
 /**
  * Per-column filter sheet accessible from ANY of the 26 column headers (or from FiltersSheet).
  * Unified with quick preset filters (cap floor, P/E band, symbol type/pins, MA tri-state, vs SPY)
@@ -18,6 +29,8 @@ export default function ColumnFilterSheet({
   columnId,
   filters,
   sort,
+  sourceSymbols = [],
+  quotes = {},
   matchedCount,
   totalCount,
   onChangeRule,
@@ -32,6 +45,21 @@ export default function ColumnFilterSheet({
   onClose,
 }) {
   const col = columnId ? COLUMN_BY_ID[columnId] : null;
+
+  const colStats = useMemo(() => {
+    if (!col || col.type === 'text' || sourceSymbols.length === 0) return null;
+    const vals = [];
+    for (const sym of sourceSymbols) {
+      const v = col.getValue(quotes[sym], sym);
+      if (typeof v === 'number' && Number.isFinite(v)) vals.push(v);
+    }
+    if (vals.length === 0) return null;
+    vals.sort((a, b) => a - b);
+    const mid = Math.floor(vals.length / 2);
+    const median = vals.length % 2 === 1 ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2;
+    return { min: vals[0], median, max: vals[vals.length - 1], count: vals.length };
+  }, [col, sourceSymbols, quotes]);
+
   if (!col) return null;
 
   const currentRule = filters?.columns?.[col.id] || {};
@@ -217,8 +245,26 @@ export default function ColumnFilterSheet({
             </label>
           </div>
           {invertedRange && (
-            <p className="st-error-text" role="alert">
-              Min ({minNum}) is greater than Max ({maxNum}) — swap values to see matches.
+            <div className="st-error-row" role="alert">
+              <p className="st-error-text">
+                Min ({minNum}) is greater than Max ({maxNum}).
+              </p>
+              <button
+                type="button"
+                className="st-chip st-chip--sm"
+                onClick={() => onChangeRule(col.id, (prev) => ({
+                  ...prev,
+                  min: prev.max,
+                  max: prev.min,
+                }))}
+              >
+                Swap
+              </button>
+            </div>
+          )}
+          {colStats && (
+            <p className="st-field-hint st-mono">
+              Active lists ({colStats.count}): {formatStatNumber(colStats.min, col)} to {formatStatNumber(colStats.max, col)} · Median {formatStatNumber(colStats.median, col)}
             </p>
           )}
           {col.type === 'cap' && (

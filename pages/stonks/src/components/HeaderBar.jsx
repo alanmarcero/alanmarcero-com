@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_ALWAYS_OPEN_MARKETS,
   DEFAULT_INDEX_SYMBOLS,
@@ -31,14 +31,22 @@ function formatTime(date) {
   }
 }
 
-function MarqueeTrack({ items, quotes }) {
+function MarqueeTrack({ items, quotes, onSelectSymbol, isDuplicate = false }) {
   return (
     <div className="st-marquee__track">
       {items.map((item) => {
         const q = quotes[item.symbol];
         const tone = q ? priceChangeTone(q.change) : 'neutral';
         return (
-          <span key={item.symbol} className={`st-marquee__item st-tone--${tone}`}>
+          <button
+            key={item.symbol}
+            type="button"
+            tabIndex={isDuplicate ? -1 : 0}
+            className={`st-marquee__item st-tone--${tone}`}
+            onClick={() => onSelectSymbol?.(item.symbol)}
+            aria-label={isDuplicate ? undefined : `Inspect ${item.displayName}`}
+            title={`Inspect ${item.displayName} (${item.symbol})`}
+          >
             <strong className="st-marquee__sym">{item.displayName}</strong>
             <span className="st-marquee__val">
               {q ? formatCurrency(q.price) : '--'}
@@ -46,7 +54,7 @@ function MarqueeTrack({ items, quotes }) {
             <span className="st-marquee__chg">
               {q ? (formatSignedPercent(q.changePercent) ?? '--') : ''}
             </span>
-          </span>
+          </button>
         );
       })}
     </div>
@@ -64,8 +72,44 @@ export default function HeaderBar({
   error,
   onRefresh,
   onResetView,
+  onSelectSymbol,
+  onBuildShareUrl,
 }) {
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    if (!scheduleOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setScheduleOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setScheduleOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [scheduleOpen]);
+
+  const handleCopyShareUrl = async () => {
+    if (!onBuildShareUrl) return;
+    try {
+      const url = onBuildShareUrl();
+      await navigator.clipboard?.writeText(url);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const day = getDaySchedule(now);
   const resolvedState = resolveMarketState(day.state, yahooMarketState);
@@ -79,7 +123,7 @@ export default function HeaderBar({
     : null;
 
   return (
-    <header className="st-header">
+    <header ref={headerRef} className="st-header">
       <div className="st-topbar">
         <div className="st-topbar__left">
           <a href="/" className="st-brand" aria-label="Alan Marcero home">
@@ -92,7 +136,7 @@ export default function HeaderBar({
             className={`st-status-pill st-status-pill--${stateClass(resolvedState)}`}
             onClick={() => setScheduleOpen((v) => !v)}
             aria-expanded={scheduleOpen}
-            title="Market schedule & data freshness"
+            title="Market schedule, share link & shortcuts"
           >
             <span
               className={`st-status-dot${resolvedState === MARKET_STATE.OPEN ? ' st-status-dot--pulse' : ''}`}
@@ -152,7 +196,20 @@ export default function HeaderBar({
               <span>Updated {metricsLabel}</span>
             </div>
           )}
+          <div className="st-schedule-popover__keys">
+            <span className="st-schedule-popover__label">Keys</span>
+            <span className="st-mono">1-3 tabs · / search · S sources · F filters · O sort · V view · R refresh</span>
+          </div>
           <div className="st-schedule-popover__actions">
+            {onBuildShareUrl && (
+              <button
+                type="button"
+                className="st-btn-ghost"
+                onClick={handleCopyShareUrl}
+              >
+                {copiedLink ? 'Link Copied!' : 'Copy Share Link'}
+              </button>
+            )}
             <button
               type="button"
               className="st-btn-ghost"
@@ -189,9 +246,9 @@ export default function HeaderBar({
         aria-label={isRegularOpen ? 'Market indices' : '24/7 crypto markets'}
       >
         <div className="st-marquee__rail">
-          <MarqueeTrack items={marqueeItems} quotes={quotes} />
+          <MarqueeTrack items={marqueeItems} quotes={quotes} onSelectSymbol={onSelectSymbol} />
           <div aria-hidden="true" className="st-marquee__dup">
-            <MarqueeTrack items={marqueeItems} quotes={quotes} />
+            <MarqueeTrack items={marqueeItems} quotes={quotes} onSelectSymbol={onSelectSymbol} isDuplicate />
           </div>
         </div>
       </div>

@@ -1,7 +1,8 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { BENCHMARK_SYMBOL } from '../domain/universe';
 import { formatCurrency } from '../domain/metrics';
 import { isColumnFilterActive } from '../domain/filterSort';
+import EmptyWatchlistState from './EmptyWatchlistState';
 
 function FilterIcon() {
   return (
@@ -26,6 +27,7 @@ const TickerRow = memo(function TickerRow({
   symbol,
   quote,
   columns,
+  sortColumnId,
   isPinned,
   isBenchmark,
   isFrozenBenchmark = false,
@@ -52,6 +54,7 @@ const TickerRow = memo(function TickerRow({
         const isLeadingSymbol = col.id === 'ticker';
         const metricIndex = idx - 4; // 4 leading columns before metric columns
         const isBanded = metricIndex >= 0 && metricIndex % 2 === 0;
+        const isSortedCol = col.id === sortColumnId;
         const tone = col.getTone(quote);
 
         if (isLeadingSymbol) {
@@ -73,9 +76,12 @@ const TickerRow = memo(function TickerRow({
                   )}
                 </span>
                 <span className="st-sym-btn__price">
-                  {quote ? formatCurrency(quote.price) : '--'}
+                  <span>{quote ? formatCurrency(quote.price) : '--'}</span>
                   {quote?.extendedHoursLabel && (
                     <span className="st-ext-tag">{quote.extendedHoursLabel}</span>
+                  )}
+                  {companyName && (
+                    <span className="st-sym-btn__name" aria-hidden="true">· {companyName}</span>
                   )}
                 </span>
               </button>
@@ -87,7 +93,13 @@ const TickerRow = memo(function TickerRow({
         return (
           <td
             key={col.id}
-            className={`st-cell st-cell--num st-tone--${tone}${isBanded ? ' st-cell--banded' : ''}`}
+            className={[
+              'st-cell',
+              'st-cell--num',
+              `st-tone--${tone}`,
+              isBanded ? 'st-cell--banded' : '',
+              isSortedCol ? 'st-cell--sorted' : '',
+            ].filter(Boolean).join(' ')}
             data-value={col.getValue(quote, symbol) ?? ''}
           >
             {formatted || <span className="st-empty-cell">--</span>}
@@ -109,14 +121,40 @@ export default function TickerTable({
   sort,
   filters,
   isLoading,
+  scrollRef,
+  emptyStateProps,
   onSort,
   onOpenColumnFilter,
   onSelectSymbol,
   onClearAll,
 }) {
+  const internalScrollRef = useRef(null);
+  const scrollerRef = scrollRef || internalScrollRef;
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return undefined;
+    const onScroll = () => {
+      setShowScrollTop(el.scrollTop > 320);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [scrollerRef]);
+
   const statusText = `Showing ${symbols.length} symbols in ${pageLabel}, sorted by ${
     columns.find((c) => c.id === sort?.columnId)?.label || 'Chg %'
   } ${sort?.direction === 'asc' ? 'ascending' : 'descending'}.`;
+
+  const scrollToTop = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    if (typeof el.scrollTo === 'function') {
+      el.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      el.scrollTop = 0;
+    }
+  };
 
   return (
     <div className="st-table-shell">
@@ -125,6 +163,7 @@ export default function TickerTable({
       </div>
 
       <div
+        ref={scrollerRef}
         className="st-table-scroll"
         role="region"
         aria-labelledby="stonks-table-caption"
@@ -151,6 +190,7 @@ export default function TickerTable({
                   <th
                     key={col.id}
                     scope="col"
+                    data-col-id={col.id}
                     aria-sort={ariaSort}
                     className={[
                       'st-th',
@@ -195,6 +235,7 @@ export default function TickerTable({
                 symbol={BENCHMARK_SYMBOL}
                 quote={benchmarkQuote}
                 columns={columns}
+                sortColumnId={sort?.columnId}
                 isPinned
                 isBenchmark
                 isFrozenBenchmark
@@ -209,17 +250,14 @@ export default function TickerTable({
             {symbols.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="st-empty-state">
-                  {isLoading ? (
-                    <p>Loading live quotes and metrics…</p>
-                  ) : (
-                    <div className="st-empty-box">
-                      <p className="st-empty-box__title">No symbols match</p>
-                      <p className="st-empty-box__sub">Adjust your sources, filters, or search query.</p>
-                      <button type="button" className="st-btn-primary" onClick={onClearAll}>
-                        Clear filters &amp; search
-                      </button>
-                    </div>
-                  )}
+                  <EmptyWatchlistState
+                    isLoading={isLoading}
+                    quotes={quotes}
+                    companyNames={companyNames}
+                    onSelectSymbol={onSelectSymbol}
+                    onClearAll={onClearAll}
+                    {...(emptyStateProps || {})}
+                  />
                 </td>
               </tr>
             ) : (
@@ -229,6 +267,7 @@ export default function TickerTable({
                   symbol={symbol}
                   quote={quotes[symbol] || null}
                   columns={columns}
+                  sortColumnId={sort?.columnId}
                   isPinned={pinnedSet.has(symbol)}
                   isBenchmark={symbol === BENCHMARK_SYMBOL}
                   isEven={index % 2 === 0}
@@ -240,6 +279,18 @@ export default function TickerTable({
           </tbody>
         </table>
       </div>
+
+      {showScrollTop && (
+        <button
+          type="button"
+          className="st-scroll-top-btn"
+          onClick={scrollToTop}
+          aria-label="Scroll back to top"
+          title="Back to top"
+        >
+          ↑ Top
+        </button>
+      )}
     </div>
   );
 }
