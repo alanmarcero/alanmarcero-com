@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { HOME_LINKS, PAGES, SITE_NAV, UNLISTED_PAGES } from './pages';
 
-const UNLISTED_HREFS = ['/neworleans', '/flights', '/stocks'];
+const UNLISTED_HREFS = ['/neworleans', '/flights', '/stocks', '/stonks'];
 
 describe('unlisted pages', () => {
   it('keeps New Orleans, Flights, and Stocks deployed but out of every index', () => {
@@ -36,6 +36,7 @@ describe('unlisted pages', () => {
       'pages/neworleans/tours.html',
       'pages/flights/index.html',
       'pages/stocks/index.html',
+      'pages/stonks/index.html',
     ].map((file) => fs.readFileSync(path.join(root, file), 'utf8'));
 
     UNLISTED_HREFS.forEach((href) => {

@@ -15,6 +15,7 @@ const DEV_ROUTES = {
   '/neworleans/tours': '/pages/neworleans/tours.html',
   '/flights': '/pages/flights/index.html',
   '/stocks': '/pages/stocks/index.html',
+  '/stonks': '/pages/stonks/index.html',
 };
 
 // Subsite asset folders that live outside public/, so Vite does not copy them.
@@ -57,6 +58,7 @@ export default defineConfig({
         neworleansTours: resolve(__dirname, 'pages/neworleans/tours.html'),
         flights: resolve(__dirname, 'pages/flights/index.html'),
         stocks: resolve(__dirname, 'pages/stocks/index.html'),
+        stonks: resolve(__dirname, 'pages/stonks/index.html'),
       },
     },
   },
@@ -66,6 +68,10 @@ export default defineConfig({
     },
     proxy: {
       '/api': {
+        target: 'https://alanmarcero.com',
+        changeOrigin: true,
+      },
+      '/stonks-data': {
         target: 'https://alanmarcero.com',
         changeOrigin: true,
       }

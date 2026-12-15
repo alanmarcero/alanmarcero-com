@@ -9,9 +9,13 @@ const request = (uri, headers = {}) => handler({
 
 test("preserves clean page routes and the contact API", () => {
   expect(request("/flights").uri).toBe("/pages/flights/index.html");
+  expect(request("/stonks").uri).toBe("/pages/stonks/index.html");
   expect(request("/neworleans/tours").uri).toBe("/pages/neworleans/tours.html");
   expect(request("/api/contact").uri).toBe("/api/contact");
+  expect(request("/api/stonks/quotes").uri).toBe("/api/stonks/quotes");
+  expect(request("/stonks-data/metrics.json").uri).toBe("/stonks-data/metrics.json");
   expect(request("/pages/flights/index.html").headers.location.value).toBe("/flights");
+  expect(request("/pages/stonks/index.html").headers.location.value).toBe("/stonks");
 });
 
 test("rejects backslashes in a redirect path", () => {

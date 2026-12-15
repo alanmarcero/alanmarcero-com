@@ -49,7 +49,7 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Deploy to S3
-        run: aws s3 sync dist/ s3://${{ secrets.S3_BUCKET_NAME }} --delete
+        run: aws s3 sync dist/ s3://${{ secrets.S3_BUCKET_NAME }} --delete --exclude "stonks-data/*"
 
       - name: Invalidate CloudFront cache
         run: |
@@ -76,7 +76,10 @@ jobs:
       - name: Package Lambda
         run: |
           cd dist
-          zip -r ../lambda.zip index.js contact.js
+          zip -r ../lambda.zip index.js contact.js stonks.js \
+            pages/stonks/src/domain/universe.js \
+            pages/stonks/src/domain/schedule.js \
+            pages/stonks/src/domain/metrics.js
 
       - name: Configure AWS credentials (OIDC)
         if: env.OIDC_ROLE_ARN != ''

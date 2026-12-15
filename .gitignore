@@ -4,3 +4,4 @@ dist/
 .mcp.json
 .playwright-mcp/
 .env*
+.stonks-data/

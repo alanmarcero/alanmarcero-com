@@ -1,0 +1,538 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  buildStatTrendsTable,
+  formatDayHeader,
+  formatMarketStatValue,
+  marketStatColorValue,
+  priceChangeTone,
+} from '../domain/metrics';
+import { filterAndSortStatRows } from '../domain/filterSort';
+import BottomSheet from './BottomSheet';
+
+const CATEGORY_OPTIONS = [
+  { id: 'all', label: 'All' },
+  { id: 'since', label: 'Index Since' },
+  { id: 'spread', label: 'Spreads' },
+  { id: 'breadth', label: 'Breadth' },
+  { id: 'risk', label: 'Risk' },
+];
+
+const TREND_OPTIONS = [
+  { id: 'all', label: 'Any Trend' },
+  { id: 'up', label: 'Up ↗' },
+  { id: 'sideways', label: 'Flat →' },
+  { id: 'down', label: 'Down ↘' },
+];
+
+const TONE_OPTIONS = [
+  { id: 'all', label: 'Any Color' },
+  { id: 'green', label: 'Green' },
+  { id: 'red', label: 'Red' },
+  { id: 'neutral', label: 'Neutral' },
+];
+
+function Sparkline({ values, tone }) {
+  if (!values || values.length < 2) return <span className="st-spark-empty">—</span>;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min;
+  const w = 44;
+  const h = 16;
+  const stepX = w / (values.length - 1);
+
+  const pts = values.map((v, i) => {
+    const frac = range > 0 ? (v - min) / range : 0.5;
+    const x = (i * stepX).toFixed(1);
+    const y = (h - 2 - frac * (h - 4)).toFixed(1);
+    return `${x},${y}`;
+  }).join(' ');
+
+  return (
+    <svg
+      width={w}
+      height={h}
+      viewBox={`0 0 ${w} ${h}`}
+      className={`st-sparkline st-tone--${tone}`}
+      aria-hidden="true"
+    >
+      <polyline
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={pts}
+      />
+    </svg>
+  );
+}
+
+function trendArrow(trend) {
+  if (trend === 'up') return '↗';
+  if (trend === 'down') return '↘';
+  if (trend === 'sideways') return '→';
+  return '·';
+}
+
+export default function StatTrendsView({
+  marketStats,
+  statHistory,
+  statFilters,
+  statSort,
+  onSetStatFilter,
+  onClearStatFilters,
+  onSortStat,
+  onClearStatSort,
+}) {
+  const [expandedId, setExpandedId] = useState(null);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const scrollRef = useRef(null);
+
+  const table = useMemo(
+    () => buildStatTrendsTable(marketStats, statHistory),
+    [marketStats, statHistory],
+  );
+
+  const visibleRows = useMemo(
+    () => filterAndSortStatRows(table.rows, statFilters, statSort),
+    [table.rows, statFilters, statSort],
+  );
+
+  // Scroll horizontally to the trailing "Now" column on mount & when days change
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollLeft = el.scrollWidth;
+  }, [table.days.length]);
+
+  const activeFilterCount = [
+    statFilters.query?.trim(),
+    statFilters.category !== 'all' ? statFilters.category : '',
+    statFilters.trend !== 'all' ? statFilters.trend : '',
+    statFilters.tone !== 'all' ? statFilters.tone : '',
+    statFilters.nowMin,
+    statFilters.nowMax,
+    statFilters.startMin,
+    statFilters.startMax,
+    statFilters.dayColumn && (statFilters.dayMin !== '' || statFilters.dayMax !== '') ? statFilters.dayColumn : '',
+  ].filter(Boolean).length;
+
+  const expandedStat = visibleRows.find((r) => r.id === expandedId)
+    || table.rows.find((r) => r.id === expandedId)
+    || null;
+
+  const renderSortHeader = (columnId, label, extraClass = '') => {
+    const isSorted = statSort?.columnId === columnId;
+    const ariaSort = isSorted
+      ? (statSort.direction === 'asc' ? 'ascending' : 'descending')
+      : undefined;
+    return (
+      <th
+        key={columnId}
+        scope="col"
+        aria-sort={ariaSort}
+        className={`st-th ${extraClass}${isSorted ? ' st-th--sorted' : ''}`}
+      >
+        <button
+          type="button"
+          className="st-th__sort-btn st-th__sort-btn--full"
+          onClick={() => onSortStat(columnId)}
+          aria-description="Sortable"
+        >
+          <span>{label}</span>
+          <span className="st-th__arrow" aria-hidden="true">
+            {isSorted ? (statSort.direction === 'asc' ? '▲' : '▼') : '⇅'}
+          </span>
+        </button>
+      </th>
+    );
+  };
+
+  return (
+    <section className="st-stats-page" aria-label="Market Stat Trends">
+      <div className="st-toolbar">
+        <div className="st-search-row">
+          <div className="st-search-box">
+            <span className="st-search-box__icon" aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              className="st-search-box__input"
+              value={statFilters.query || ''}
+              onChange={(e) => onSetStatFilter({ query: e.target.value })}
+              placeholder="Filter stats by name or description…"
+              aria-label="Filter market stats"
+            />
+            {statFilters.query && (
+              <button
+                type="button"
+                className="st-search-box__clear"
+                onClick={() => onSetStatFilter({ query: '' })}
+                aria-label="Clear stat filter"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className={`st-pill-btn${activeFilterCount > 0 ? ' st-pill-btn--active' : ''}`}
+            onClick={() => setFilterSheetOpen(true)}
+          >
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="st-badge st-badge--on">{activeFilterCount}</span>
+            )}
+          </button>
+        </div>
+
+        <div className="st-stat-chips-row">
+          {CATEGORY_OPTIONS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`st-chip st-chip--sm${statFilters.category === c.id ? ' st-chip--on' : ''}`}
+              aria-pressed={statFilters.category === c.id}
+              onClick={() => onSetStatFilter({ category: c.id })}
+            >
+              {c.label}
+            </button>
+          ))}
+          {statSort?.columnId && (
+            <button type="button" className="st-chip st-chip--sm" onClick={onClearStatSort}>
+              Default order ✕
+            </button>
+          )}
+          <span className="st-count-pill">
+            {visibleRows.length}/{table.rows.length} · {table.days.length}d
+          </span>
+        </div>
+      </div>
+
+      <div
+        ref={scrollRef}
+        className="st-table-scroll st-table-scroll--stats"
+        role="region"
+        aria-label="Stat trends history table"
+        tabIndex={0}
+      >
+        <table className="st-table st-table--stats">
+          <caption className="st-sr-only">
+            Market breadth, spreads, and index statistics over logged trading days. Tap any column header to sort, or tap a stat row for its explanation.
+          </caption>
+          <thead>
+            <tr>
+              {renderSortHeader('stat', 'Stat', 'st-th--stat-sticky')}
+              {renderSortHeader('trend', 'Trend', 'st-th--trend')}
+              {table.days.map((day, i) => renderSortHeader(
+                `day:${day}`,
+                formatDayHeader(day),
+                `st-th--num${i % 2 === 0 ? ' st-cell--banded' : ''}`,
+              ))}
+              {table.days.length > 0 && renderSortHeader(
+                'start',
+                'Start',
+                `st-th--num${table.days.length % 2 === 0 ? ' st-cell--banded' : ''}`,
+              )}
+              {renderSortHeader('now', 'Now', 'st-th--num st-th--now')}
+            </tr>
+          </thead>
+
+          <tbody>
+            {visibleRows.length === 0 ? (
+              <tr>
+                <td colSpan={table.days.length + (table.days.length > 0 ? 4 : 3)} className="st-empty-state">
+                  <div className="st-empty-box">
+                    <p className="st-empty-box__title">No stats match</p>
+                    <button type="button" className="st-btn-primary" onClick={onClearStatFilters}>
+                      Clear stat filters
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              visibleRows.map((row, idx) => {
+                const isSelected = row.id === expandedId;
+                const tTone = priceChangeTone(row.trendColorValue);
+                const nowTone = priceChangeTone(row.nowColorValue);
+                const startTone = priceChangeTone(marketStatColorValue(row.startValue, row.style));
+
+                return (
+                  <tr
+                    key={row.id}
+                    className={[
+                      'st-row',
+                      idx % 2 === 0 ? 'st-row--even' : '',
+                      isSelected ? 'st-row--selected' : '',
+                    ].filter(Boolean).join(' ')}
+                    onClick={() => setExpandedId(isSelected ? null : row.id)}
+                  >
+                    <th scope="row" className="st-cell st-cell--stat-sticky">
+                      <button
+                        type="button"
+                        className={`st-stat-label-btn${isSelected ? ' st-stat-label-btn--on' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setExpandedId(isSelected ? null : row.id);
+                        }}
+                      >
+                        {row.label}
+                      </button>
+                    </th>
+
+                    <td className="st-cell st-cell--trend">
+                      <div className="st-trend-cell">
+                        <span className={`st-trend-arrow st-tone--${tTone}`} aria-label={row.trend || 'no trend'}>
+                          {trendArrow(row.trend)}
+                        </span>
+                        <Sparkline values={row.sparkline} tone={tTone} />
+                      </div>
+                    </td>
+
+                    {table.days.map((day, dIdx) => {
+                      const val = row.dayValues[day];
+                      const tone = priceChangeTone(marketStatColorValue(val, row.style));
+                      return (
+                        <td
+                          key={day}
+                          className={`st-cell st-cell--num st-tone--${tone}${dIdx % 2 === 0 ? ' st-cell--banded' : ''}`}
+                        >
+                          {formatMarketStatValue(val, row.style)}
+                        </td>
+                      );
+                    })}
+
+                    {table.days.length > 0 && (
+                      <td
+                        className={`st-cell st-cell--num st-tone--${startTone}${table.days.length % 2 === 0 ? ' st-cell--banded' : ''}`}
+                      >
+                        {formatMarketStatValue(row.startValue, row.style)}
+                      </td>
+                    )}
+
+                    <td className={`st-cell st-cell--num st-cell--now st-tone--${nowTone}`}>
+                      {formatMarketStatValue(row.nowValue, row.style)}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {expandedStat && (
+        <aside className="st-stat-explain" aria-label={`Explanation for ${expandedStat.label}`}>
+          <div className="st-stat-explain__head">
+            <strong className="st-mono">{expandedStat.label}</strong>
+            <span className={`st-mono st-tone--${priceChangeTone(expandedStat.nowColorValue)}`}>
+              {formatMarketStatValue(expandedStat.nowValue, expandedStat.style)}
+            </span>
+            <button
+              type="button"
+              className="st-icon-btn st-icon-btn--sm"
+              onClick={() => setExpandedId(null)}
+              aria-label="Close stat details"
+            >
+              ✕
+            </button>
+          </div>
+          <p className="st-stat-explain__body">{expandedStat.help}</p>
+          {expandedStat.symbol && (
+            <a
+              href={`https://finance.yahoo.com/quote/${encodeURIComponent(expandedStat.symbol)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="st-stat-explain__link"
+            >
+              View {expandedStat.symbol} on Yahoo ↗
+            </a>
+          )}
+        </aside>
+      )}
+
+      <p className="st-stats-footnote">
+        Tap any stat for details · tap any header to sort · scroll left for older sessions ({table.days.length} trading days logged).
+      </p>
+
+      <BottomSheet
+        open={filterSheetOpen}
+        onClose={() => setFilterSheetOpen(false)}
+        title="Filter Stat Trends"
+        subtitle={`${visibleRows.length} of ${table.rows.length} stats`}
+        headerActions={activeFilterCount > 0 ? (
+          <button
+            type="button"
+            className="st-btn-ghost st-btn-ghost--danger"
+            onClick={onClearStatFilters}
+          >
+            Clear
+          </button>
+        ) : null}
+        footer={(
+          <div className="st-sheet-footer-row">
+            <span className="st-footer-stat">{activeFilterCount} active</span>
+            <button type="button" className="st-btn-primary" onClick={() => setFilterSheetOpen(false)}>
+              Show {visibleRows.length} stats
+            </button>
+          </div>
+        )}
+      >
+        <div className="st-group-section">
+          <div className="st-group-section__head"><h3>Category</h3></div>
+          <div className="st-chip-wrap">
+            {CATEGORY_OPTIONS.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={`st-chip${statFilters.category === c.id ? ' st-chip--on' : ''}`}
+                onClick={() => onSetStatFilter({ category: c.id })}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="st-group-section">
+          <div className="st-group-section__head"><h3>Trend Direction</h3></div>
+          <div className="st-chip-wrap">
+            {TREND_OPTIONS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`st-chip${statFilters.trend === t.id ? ' st-chip--on' : ''}`}
+                onClick={() => onSetStatFilter({ trend: t.id })}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="st-group-section">
+          <div className="st-group-section__head"><h3>Now Status</h3></div>
+          <div className="st-chip-wrap">
+            {TONE_OPTIONS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`st-chip${statFilters.tone === t.id ? ' st-chip--on' : ''}`}
+                onClick={() => onSetStatFilter({ tone: t.id })}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="st-group-section">
+          <div className="st-group-section__head"><h3>Now Value Range</h3></div>
+          <div className="st-range-grid">
+            <label className="st-range-field">
+              <span>Now Min</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="any"
+                className="st-input"
+                value={statFilters.nowMin}
+                onChange={(e) => onSetStatFilter({ nowMin: e.target.value })}
+                placeholder="Any"
+              />
+            </label>
+            <label className="st-range-field">
+              <span>Now Max</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="any"
+                className="st-input"
+                value={statFilters.nowMax}
+                onChange={(e) => onSetStatFilter({ nowMax: e.target.value })}
+                placeholder="Any"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="st-group-section">
+          <div className="st-group-section__head"><h3>Start Value Range</h3></div>
+          <div className="st-range-grid">
+            <label className="st-range-field">
+              <span>Start Min</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="any"
+                className="st-input"
+                value={statFilters.startMin}
+                onChange={(e) => onSetStatFilter({ startMin: e.target.value })}
+                placeholder="Any"
+              />
+            </label>
+            <label className="st-range-field">
+              <span>Start Max</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="any"
+                className="st-input"
+                value={statFilters.startMax}
+                onChange={(e) => onSetStatFilter({ startMax: e.target.value })}
+                placeholder="Any"
+              />
+            </label>
+          </div>
+        </div>
+
+        {table.days.length > 0 && (
+          <div className="st-group-section">
+            <div className="st-group-section__head"><h3>Filter Specific Date Column</h3></div>
+            <label className="st-range-field">
+              <span>Trading Day</span>
+              <select
+                className="st-input"
+                value={statFilters.dayColumn}
+                onChange={(e) => onSetStatFilter({ dayColumn: e.target.value })}
+              >
+                <option value="">Any date</option>
+                {[...table.days].reverse().map((d) => (
+                  <option key={d} value={d}>{d} ({formatDayHeader(d)})</option>
+                ))}
+              </select>
+            </label>
+            {statFilters.dayColumn && (
+              <div className="st-range-grid" style={{ marginTop: '0.5rem' }}>
+                <label className="st-range-field">
+                  <span>Min</span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step="any"
+                    className="st-input"
+                    value={statFilters.dayMin}
+                    onChange={(e) => onSetStatFilter({ dayMin: e.target.value })}
+                    placeholder="Any"
+                  />
+                </label>
+                <label className="st-range-field">
+                  <span>Max</span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step="any"
+                    className="st-input"
+                    value={statFilters.dayMax}
+                    onChange={(e) => onSetStatFilter({ dayMax: e.target.value })}
+                    placeholder="Any"
+                  />
+                </label>
+              </div>
+            )}
+          </div>
+        )}
+      </BottomSheet>
+    </section>
+  );
+}
