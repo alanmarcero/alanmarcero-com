@@ -31,6 +31,13 @@ export const PAGES = [
     unlisted: true,
   },
   {
+    id: 'stonks',
+    href: '/stonks',
+    label: 'Stonks',
+    blurb: 'Live quotes, moving averages, and market breadth.',
+    unlisted: true,
+  },
+  {
     id: 'flights',
     href: '/flights',
     label: 'Flights',

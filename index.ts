@@ -1,5 +1,6 @@
 import type { APIGatewayProxyResult } from "aws-lambda";
 import { handleContact, type ContactEvent } from "./contact";
+import { handleStonks, type StonksEvent } from "./stonks";
 
 const YOUTUBE_PLAYLIST_ID = "PLjHbhxiY56y28ezRPYzMi3lzV3nMQt-1c";
 const MAX_PLAYLIST_RESULTS = 50;
@@ -74,7 +75,7 @@ export const toMusicItems = (playList: YouTubeRes): MusicItem[] => {
 
 // A Function URL delivers the v2 shape (requestContext.http, rawPath); the
 // local runner and older tests use the v1 shape (httpMethod, path).
-export type LambdaEvent = ContactEvent & {
+export type LambdaEvent = ContactEvent & StonksEvent & {
   httpMethod?: string;
   path?: string;
   rawPath?: string;
@@ -83,6 +84,9 @@ export type LambdaEvent = ContactEvent & {
 
 export const handler = async (event: LambdaEvent): Promise<APIGatewayProxyResult> => {
   const path = (event.rawPath ?? event.path ?? "").replace(/\/+$/, "");
+  if (path.startsWith("/api/stonks")) {
+    return handleStonks(event);
+  }
   if (path.endsWith("/api/contact")) {
     const method = event.requestContext?.http?.method ?? event.httpMethod;
     if (method === "POST") return handleContact(event);

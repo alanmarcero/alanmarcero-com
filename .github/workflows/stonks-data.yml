@@ -1,0 +1,92 @@
+name: Refresh Stonks Data
+
+on:
+  schedule:
+    # 4:25 PM ET on weekdays across both EDT (20:25 UTC) and EST (21:25 UTC).
+    - cron: '25 20 * * 1-5'
+    - cron: '25 21 * * 1-5'
+  workflow_dispatch:
+
+concurrency:
+  group: stonks-data
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  OIDC_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  refresh-stonks-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Check Eastern hour for scheduled run
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ET_HOUR=$(TZ="America/New_York" date +%H)
+          echo "Current Eastern hour: $ET_HOUR"
+          if [ "$ET_HOUR" = "16" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: '24'
+
+      - name: Configure AWS credentials (OIDC)
+        if: steps.gate.outputs.run == 'true' && env.OIDC_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Configure AWS credentials (legacy static fallback)
+        if: steps.gate.outputs.run == 'true' && env.OIDC_ROLE_ARN == ''
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Pull existing stat history from S3
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          mkdir -p .stonks-data
+          aws s3 cp "s3://${{ secrets.S3_BUCKET_NAME }}/stonks-data/stat-history.json" .stonks-data/existing-stat-history.json || true
+
+      - name: Fetch Yahoo Finance metrics and build snapshots
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          node pages/stonks/scripts/fetch-stonks-data.mjs \
+            --out .stonks-data \
+            --existing-history .stonks-data/existing-stat-history.json
+
+      - name: Upload Stonks data snapshots to S3
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          aws s3 cp .stonks-data/metrics.json "s3://${{ secrets.S3_BUCKET_NAME }}/stonks-data/metrics.json" \
+            --content-type "application/json" --cache-control "public, max-age=300"
+          aws s3 cp .stonks-data/quotes-snapshot.json "s3://${{ secrets.S3_BUCKET_NAME }}/stonks-data/quotes-snapshot.json" \
+            --content-type "application/json" --cache-control "public, max-age=60"
+          aws s3 cp .stonks-data/stat-history.json "s3://${{ secrets.S3_BUCKET_NAME }}/stonks-data/stat-history.json" \
+            --content-type "application/json" --cache-control "public, max-age=300"
+
+      - name: Invalidate CloudFront Stonks data cache
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/stonks-data/*"

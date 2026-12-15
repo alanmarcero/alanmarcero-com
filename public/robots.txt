@@ -3,5 +3,6 @@ Allow: /
 Disallow: /neworleans
 Disallow: /flights
 Disallow: /stocks
+Disallow: /stonks
 
 Sitemap: https://alanmarcero.com/sitemap.xml
