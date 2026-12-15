@@ -107,9 +107,16 @@ export const ALWAYS_IN_EQUITIES = [
   'IBIT', 'XLE', 'SPY', 'QQQ', 'XLI', 'SMH',
 ];
 
-export const DEGEN_EQUITIES = [
-  'APP', 'CVNA', 'NVDA', 'PLTR', 'TSLA',
-  'MEME', 'MU', 'MRVL', 'WDC', 'SNDK',
+export const DEGEN_DOW_EQUITIES = [
+  'ACHR', 'AMC', 'APP', 'COIN', 'CVNA', 'DJT', 'DKNG', 'FLUT', 'GEO', 'GME',
+  'HIMS', 'HOOD', 'LCID', 'MARA', 'MSTR', 'NVDA', 'PD', 'PLTR', 'RBLX', 'RDDT',
+  'RIOT', 'RIVN', 'RKLB', 'RUM', 'SMCI', 'SOFI', 'SOUN', 'TSLA', 'U', 'VST',
+];
+
+export const DOW_EQUITIES = [
+  'AAPL', 'AMGN', 'AMZN', 'AXP', 'BA', 'CAT', 'CRM', 'CSCO', 'CVX', 'DIS',
+  'GOOGL', 'GS', 'HD', 'HON', 'IBM', 'JNJ', 'JPM', 'KO', 'MCD', 'MMM',
+  'MRK', 'MSFT', 'NKE', 'NVDA', 'PG', 'SHW', 'TRV', 'UNH', 'V', 'WMT',
 ];
 
 export const ASIA_EQUITIES = [
@@ -133,27 +140,13 @@ export const SEMI_EQUITIES = [
   'ON', 'FSLR', 'ENTG', 'MTSI', 'SITM', 'IONQ', 'LSCC', 'SMTC', 'NVMI', 'SWKS',
 ];
 
-export const CRUSHED_BIG_NAMES_EQUITIES = [
-  'MCD', 'LOW', 'HD', 'PEP', 'NFLX', 'DIS', 'UBER',
-  'AXP', 'TJX', 'BKNG', 'IBM', 'PG', 'WMT',
-  'ADBE', 'NOW', 'UNH', 'NVO', 'ON', 'GLW', 'UPS', 'TGT',
-  'T', 'TMUS', 'VZ', 'NKE', 'EL', 'CELH',
-  'ABT', 'ACN', 'AEM', 'AMAT', 'APP', 'ARM', 'AVGO', 'AZN', 'BA', 'BABA',
-  'BAC', 'BCS', 'BN', 'BX', 'CAT', 'CDNS', 'CEG', 'COF', 'CRM', 'DASH',
-  'DHR', 'ELV', 'GEV', 'GS', 'GSK', 'HDB', 'HOOD', 'HWM', 'INTC', 'INTU',
-  'ISRG', 'KKR', 'KLAC', 'LMT', 'LRCX', 'MELI', 'MRSH', 'MRVL', 'MS', 'MU',
-  'NEE', 'NTES', 'ORCL', 'PDD', 'PGR', 'QCOM', 'REGN', 'SAP', 'SKHY', 'SNDK',
-  'SNPS', 'SNY', 'SPCX', 'SPGI', 'SPOT', 'STX', 'SYK', 'TCEHY', 'TM', 'TSLA',
-  'VRT', 'WDC',
-];
-
 export const SP_SECTOR_EQUITIES = {
   informationTechnology: [
     'XLK', 'XLC',
     'AAPL', 'ACN', 'ADBE', 'ADI', 'AMAT', 'AMD', 'ANET', 'APH', 'APP', 'AVGO', 'CRM', 'CRWD',
     'CMCSA', 'CSCO', 'DELL', 'FTNT', 'GLW', 'GOOG', 'GOOGL', 'HPE', 'IBM', 'INTC', 'INTU', 'KLAC',
     'LITE', 'LRCX', 'META', 'MSFT', 'MSI', 'MU', 'NFLX', 'NOW', 'NVDA', 'ORCL', 'PANW', 'PLTR', 'QCOM',
-    'SNDK', 'STX', 'TXN', 'WDC',
+    'SNDK', 'STX', 'T', 'TMUS', 'TXN', 'VZ', 'WDC',
   ],
   healthCare: [
     'XLV', 'XBI',
@@ -235,8 +228,8 @@ export const WATCHLIST_SOURCES = [
   // Themes lane (14 curated themes)
   { id: 'alwaysIn', name: 'Always In', group: 'Themes', symbols: ALWAYS_IN_EQUITIES },
   { id: 'semis', name: 'Semis', group: 'Themes', symbols: SEMI_EQUITIES },
-  { id: 'crushedBigNames', name: 'Crushed Big Names', group: 'Themes', symbols: CRUSHED_BIG_NAMES_EQUITIES },
-  { id: 'degen', name: 'Degen', group: 'Themes', symbols: DEGEN_EQUITIES },
+  { id: 'dow', name: 'Dow', group: 'Themes', symbols: DOW_EQUITIES },
+  { id: 'degen', name: 'Degen Dow', group: 'Themes', symbols: DEGEN_DOW_EQUITIES },
   { id: 'asia', name: 'Asia', group: 'Themes', symbols: ASIA_EQUITIES },
   { id: 'ark', name: 'ARK', group: 'Themes', symbols: ARK_EQUITIES },
   { id: 'software', name: 'Software', group: 'Themes', symbols: SOFTWARE_EQUITIES },
