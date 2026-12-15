@@ -130,7 +130,8 @@ export function useStonksData(extraSymbols = []) {
 
       if (metricsRes.status === 'fulfilled' && metricsRes.value) {
         const m = metricsRes.value;
-        setMetricsBySymbol((prev) => ({ ...(m.metrics || {}), ...prev }));
+        // Fresh S3 universe metrics override any older localStorage custom entries for the same symbol
+        setMetricsBySymbol((prev) => ({ ...prev, ...(m.metrics || {}) }));
         if (m.caps) setCaps((prev) => ({ ...m.caps, ...prev }));
         if (Array.isArray(m.etfSymbols)) {
           setEtfSet((prev) => {
