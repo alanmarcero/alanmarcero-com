@@ -393,7 +393,7 @@ export default function StonksApp() {
 
       <footer className="st-footer">
         <span className="st-footer__left">
-          Yahoo Finance · {Object.keys(data.quotes).length} quotes loaded
+          Yahoo · {Object.keys(data.quotes).length} quotes
         </span>
         <div className="st-footer__right">
           <button type="button" className="st-footer__btn" onClick={state.resetView}>

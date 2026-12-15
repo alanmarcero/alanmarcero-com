@@ -1142,6 +1142,24 @@ th[aria-sort="descending"] .st-th__arrow {
   text-align: center;
 }
 
+.st-table-scroll--empty {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: hidden;
+}
+
+.st-empty-viewport {
+  flex: 1 1 0;
+  min-height: 180px;
+  overflow-y: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 14px;
+  text-align: center;
+}
+
 .st-empty-box {
   display: inline-flex;
   flex-direction: column;
@@ -1694,6 +1712,10 @@ th[aria-sort="descending"] .st-th__arrow {
   padding-bottom: env(safe-area-inset-bottom, 0px);
   overscroll-behavior: contain;
   animation: st-sheet-up 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.st-sheet:focus {
+  outline: none;
 }
 
 @keyframes st-sheet-up {
