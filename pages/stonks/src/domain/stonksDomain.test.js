@@ -22,11 +22,13 @@ import {
   buildStatTrendsTable,
   buildWeeklyMetrics,
   calculateEMA,
+  calculateRSI,
   calculateSMA,
   computeMarketStats,
   enrichQuote,
   fittedChange,
   formatMarketCap,
+  formatRSIPair,
   formatStreak,
   periodsSinceEMACrossover,
   periodsSinceSMACrossover,
@@ -55,7 +57,8 @@ describe('universe', () => {
     expect(ALL_UNIVERSE_SYMBOLS).toContain('BTC-USD');
     expect(SOURCE_BY_ID.crushedBigNames).toBeUndefined();
     expect(SOURCE_BY_ID.dow.name).toBe('Dow');
-    expect(SOURCE_BY_ID.dow.symbols).toHaveLength(30);
+    expect(SOURCE_BY_ID.dow.symbols).toHaveLength(31);
+    expect(SOURCE_BY_ID.dow.symbols).toContain('DIA');
     expect(SOURCE_BY_ID.dow.symbols).toContain('GOOGL');
     expect(SOURCE_BY_ID.dow.symbols).not.toContain('VZ');
     expect(SOURCE_BY_ID.degen.name).toBe('Degen Dow');
@@ -122,6 +125,20 @@ describe('metrics math', () => {
     const crossDown = [10, 10, 10, 10, 10, 15, 16, 5];
     expect(periodsSinceSMACrossover(crossDown, 5)).toBe(-1);
     expect(formatStreak(-1)).toBe('-0');
+
+    expect(calculateRSI([100, 101, 102], 14)).toBeNull();
+    expect(calculateRSI(Array.from({ length: 20 }, (_, i) => 100 + i), 14)).toBe(100);
+    expect(calculateRSI(Array.from({ length: 20 }, (_, i) => 120 - i), 14)).toBe(0);
+    expect(calculateRSI(Array.from({ length: 20 }, () => 100), 14)).toBe(50);
+    const textbook = [
+      44.34, 44.09, 44.15, 43.61, 44.33, 44.83, 45.10, 45.42, 45.84, 46.08,
+      45.89, 46.03, 45.61, 46.28, 46.28, 46.00, 46.03,
+    ];
+    expect(calculateRSI(textbook, 14)).toBeCloseTo(66.48, 2);
+    expect(formatRSIPair(28.44, 61.26)).toBe('28.4/61.3');
+    expect(formatRSIPair(72.0, null)).toBe('72.0/--');
+    expect(formatRSIPair(null, 45.5)).toBe('--/45.5');
+    expect(formatRSIPair(null, null)).toBeNull();
   });
 
   it('builds daily/weekly metrics and enriches quotes with YTD overrides and live high clamp', () => {
@@ -135,6 +152,7 @@ describe('metrics math', () => {
     }
     const daily = buildDailyMetrics(closes, timestamps, now);
     expect(daily.highestClose).toBe(closes[closes.length - 1]);
+    expect(daily.dailyRSI).toBe(100);
     expect(daily.sma200).toBeGreaterThan(100);
     expect(daily.perf2_5YStartPrice).toBe(INSUFFICIENT_HISTORY_SENTINEL);
 
@@ -146,6 +164,7 @@ describe('metrics math', () => {
     }
     const weekly = buildWeeklyMetrics(wkCloses, wkTs, now);
     expect(weekly.weekEMA).toBeGreaterThan(110);
+    expect(weekly.weeklyRSI).toBe(100);
     expect(weekly.week20SMA).toBeGreaterThan(100);
 
     // YTD override for SPCX ($135)
@@ -205,7 +224,7 @@ describe('metrics math', () => {
   });
 });
 
-describe('sorting & filtering across all 26 columns and Stat Trends', () => {
+describe('sorting & filtering across all 27 columns and Stat Trends', () => {
   const quotes = {
     SPY: {
       symbol: 'SPY', name: 'SPDR S&P 500', price: 500, previousClose: 495, change: 5, changePercent: 1.01,
@@ -215,7 +234,7 @@ describe('sorting & filtering across all 26 columns and Stat Trends', () => {
       perf1YChangePercent: 15, perf2_5YChangePercent: 40, perf5YChangePercent: 80, perf10YChangePercent: 180,
       sma200ChangePercent: 8, sma200StreakDays: 101, sma20wChangePercent: 5, sma200wChangePercent: 30,
       sma20wStreakWeeks: 15, ema5dChangePercent: 1, ema5wChangePercent: 2, ema5wStreakWeeks: 6,
-      ema5mStreakMonths: 9, ema5qStreakQuarters: 7,
+      ema5mStreakMonths: 9, ema5qStreakQuarters: 7, dailyRSI: 55.2, weeklyRSI: 60.4,
       isYTDGreen: true, isLowGreen: true, isHighGreen: true, isSMA200Green: true, isSMA20WGreen: true,
       isSMA200WGreen: true, isEMA5DGreen: true, isEMA5WGreen: true,
     },
@@ -227,7 +246,7 @@ describe('sorting & filtering across all 26 columns and Stat Trends', () => {
       perf1YChangePercent: 65, perf2_5YChangePercent: 210, perf5YChangePercent: 900, perf10YChangePercent: 4500,
       sma200ChangePercent: 20, sma200StreakDays: 201, sma20wChangePercent: 15, sma200wChangePercent: 120,
       sma20wStreakWeeks: 30, ema5dChangePercent: 3, ema5wChangePercent: 5, ema5wStreakWeeks: 10,
-      ema5mStreakMonths: 14, ema5qStreakQuarters: 12,
+      ema5mStreakMonths: 14, ema5qStreakQuarters: 12, dailyRSI: 74.8, weeklyRSI: 42.1,
       isYTDGreen: true, isLowGreen: true, isHighGreen: true, isSMA200Green: true, isSMA20WGreen: true,
       isSMA200WGreen: true, isEMA5DGreen: true, isEMA5WGreen: true,
     },
@@ -239,7 +258,7 @@ describe('sorting & filtering across all 26 columns and Stat Trends', () => {
       perf1YChangePercent: -12, perf2_5YChangePercent: -8, perf5YChangePercent: -15, perf10YChangePercent: null,
       sma200ChangePercent: -6, sma200StreakDays: -40, sma20wChangePercent: -4, sma200wChangePercent: -10,
       sma20wStreakWeeks: -8, ema5dChangePercent: -1.5, ema5wChangePercent: -2.5, ema5wStreakWeeks: -1,
-      ema5mStreakMonths: -3, ema5qStreakQuarters: -2,
+      ema5mStreakMonths: -3, ema5qStreakQuarters: -2, dailyRSI: 26.4, weeklyRSI: 78.9,
       isYTDGreen: false, isLowGreen: false, isHighGreen: false, isSMA200Green: false, isSMA20WGreen: false,
       isSMA200WGreen: false, isEMA5DGreen: false, isEMA5WGreen: false,
     },
@@ -256,12 +275,17 @@ describe('sorting & filtering across all 26 columns and Stat Trends', () => {
   });
 
   it('sorts every single column in both directions with nulls always last', () => {
-    expect(ALL_COLUMNS).toHaveLength(26);
+    expect(ALL_COLUMNS).toHaveLength(27);
     for (const col of ALL_COLUMNS) {
       const desc = sortSymbols(['SPY', 'NVDA', 'T'], quotes, { columnId: col.id, direction: 'desc' });
       const asc = sortSymbols(['SPY', 'NVDA', 'T'], quotes, { columnId: col.id, direction: 'asc' });
       expect(desc).toHaveLength(3);
       expect(asc).toHaveLength(3);
+      if (col.id === 'dailyRSI') {
+        // Sorts by Daily RSI even though Weekly RSI runs opposite (T has weekly 78.9 > NVDA 42.1)
+        expect(desc).toEqual(['NVDA', 'SPY', 'T']);
+        expect(asc).toEqual(['T', 'SPY', 'NVDA']);
+      }
       if (col.id === 'perf10Y') {
         // T has null 10Y so T MUST be last in BOTH desc and asc
         expect(desc[2]).toBe('T');
@@ -277,7 +301,7 @@ describe('sorting & filtering across all 26 columns and Stat Trends', () => {
     }
   });
 
-  it('supports per-column filtering on every single one of the 26 columns', () => {
+  it('supports per-column filtering on every single one of the 27 columns', () => {
     const base = {
       symbols: ['SPY', 'NVDA', 'T'],
       quotes,
@@ -310,6 +334,10 @@ describe('sorting & filtering across all 26 columns and Stat Trends', () => {
         filters.columns[col.id] = { min: '10', max: '20' };
         const res = filterAndSortSymbols({ ...base, filters });
         expect(res).toEqual(['T']);
+      } else if (col.type === 'rsi') {
+        filters.columns[col.id] = { mode: 'oversold' };
+        const res = filterAndSortSymbols({ ...base, filters });
+        expect(res).toEqual(['T']);
       } else {
         // Percent columns: min > 0 picks bullish positive rows
         filters.columns[col.id] = { min: '15' };
@@ -329,8 +357,8 @@ describe('sorting & filtering across all 26 columns and Stat Trends', () => {
     bearFilter.columns.high = { mode: 'bear' };
     expect(filterAndSortSymbols({ ...base, filters: bearFilter })).toEqual(['T']);
 
-    // Verify COLUMN_BY_ID covers all 26 columns
-    expect(Object.keys(COLUMN_BY_ID)).toHaveLength(26);
+    // Verify COLUMN_BY_ID covers all 27 columns
+    expect(Object.keys(COLUMN_BY_ID)).toHaveLength(27);
   });
 
   it('sorts and filters Stat Trends rows by stat, trend, category, and day values', () => {

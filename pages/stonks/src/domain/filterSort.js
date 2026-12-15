@@ -1,5 +1,5 @@
 /**
- * Search parsing, preset filters, universal per-column filtering for ALL 26 ticker columns,
+ * Search parsing, preset filters, universal per-column filtering for ALL 27 ticker columns,
  * stable null-last sorting for ALL columns, and Stat Trends sorting & filtering.
  */
 
@@ -140,6 +140,15 @@ function matchesColumnQuickMode(col, mode, quote, { reference, symbol, pinnedSet
     if (mode === 'fresh') return Math.abs(raw) === 1;
   }
 
+  if (col.type === 'rsi') {
+    const rsi = col.getValue(quote, symbol);
+    if (rsi === null || rsi === undefined) return false;
+    if (mode === 'oversold') return rsi <= 30;
+    if (mode === 'overbought') return rsi >= 70;
+    if (mode === 'bullish') return rsi >= 50;
+    if (mode === 'bearish') return rsi < 50;
+  }
+
   if (col.type === 'percent') {
     const val = col.getValue(quote, symbol);
     if (val === null) return false;
@@ -255,7 +264,7 @@ export function matchesAllFilters({
     if (state === 'red' && val >= refVal) return false;
   }
 
-  // Universal per-column filters (all 26 columns)
+  // Universal per-column filters (all 27 columns)
   const colFilters = filters.columns || {};
   for (const [colId, rule] of Object.entries(colFilters)) {
     if (!isColumnFilterActive(rule)) continue;
