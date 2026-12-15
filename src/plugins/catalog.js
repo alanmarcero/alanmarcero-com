@@ -169,6 +169,11 @@ export const PLUGINS = [
     summary: 'Hardware-level Alesis QS6.1 64-voice emulator running Hitachi H8/510 firmware with SG/FX/Keyscan ASICs, custom HD44780 LCD, Silicon Hardware Inspector, and optional 16 MB Sound ROM support. Bring your own QS6.1 EPROM.',
   },
   {
+    repo: 'OpenAM-DM12',
+    name: 'OpenAM-DM12',
+    summary: 'Clean-room 36-voice DeepMind 12-inspired analog polyphonic synthesizer with dual DCOs, 12/24 dB ZDF VCF, variable-curve ADSRs, 8-slot mod matrix, 32-step control sequencer, arpeggiator, 128 factory patches, and bit-exact .syx bank loading.',
+  },
+  {
     repo: 'winamp-classic-equalizer-vst-releases',
     name: 'Winamp Classic Equalizer',
     summary: "Ten-band graphic equalizer modeled on Winamp's classic 275x116 EQ window with 4Front EQ10 and Constant-Q engines, Windowshade mode, skin loading, and .eqf presets. Private use only.",
