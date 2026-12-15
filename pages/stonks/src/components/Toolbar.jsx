@@ -34,7 +34,7 @@ export default function Toolbar({
             className="st-search-box__input"
             value={searchText}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search symbol or name (comma = exact)"
+            placeholder="Search symbol or name (t, = exact)"
             aria-label="Search symbols or company names"
             autoComplete="off"
             autoCorrect="off"

@@ -84,9 +84,14 @@ export default function StonksApp() {
     [data.quotes, data.metricsBySymbol, data.statReferences, data.caps, data.now],
   );
 
+  const anySheetOpen = sourcesOpen || filtersOpen || sortOpen || Boolean(columnFilterId) || Boolean(detailSymbol);
+  const viewportLocked = !currentPageObj.showsTickerTable || state.viewMode === 'table';
+
   // Desktop keyboard shortcuts (1/2/3 page, / or Cmd+F search, R refresh, Esc clear)
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (anySheetOpen) return;
+
       const tag = e.target?.tagName;
       const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
@@ -121,7 +126,7 @@ export default function StonksApp() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentPageObj.showsTickerTable, data, state]);
+  }, [anySheetOpen, currentPageObj.showsTickerTable, data, state]);
 
   const handleOpenColumnFilterFromSheet = (colId) => {
     setFiltersOpen(false);
@@ -129,7 +134,7 @@ export default function StonksApp() {
   };
 
   return (
-    <div className="st-app">
+    <div className={`st-app${viewportLocked ? ' st-app--viewport-lock' : ''}`}>
       <a href="#stonks-main" className="st-skip-link">
         Skip to ticker data
       </a>
@@ -284,12 +289,18 @@ export default function StonksApp() {
 
       <ColumnFilterSheet
         columnId={columnFilterId}
-        rule={columnFilterId ? state.filters.columns?.[columnFilterId] : null}
+        filters={state.filters}
         sort={currentSort}
         matchedCount={displayedSymbols.length}
         totalCount={sourceSymbols.length}
         onChangeRule={state.setColumnFilter}
-        onClearRule={state.clearColumnFilter}
+        onClearColumnAll={state.clearColumnAll}
+        onToggleType={state.toggleTypeFilter}
+        onTogglePinnedOnly={state.togglePinnedOnly}
+        onSetCapFloor={state.setCapFloor}
+        onSetPeBand={state.setPeBand}
+        onSetMaState={state.setMaState}
+        onSetSpyState={state.setSpyState}
         onSortColumn={(colId) => state.selectSort(colId, state.page)}
         onClose={() => setColumnFilterId(null)}
       />

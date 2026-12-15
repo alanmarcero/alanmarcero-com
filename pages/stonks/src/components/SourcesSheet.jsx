@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import BottomSheet from './BottomSheet';
 import { ALL_SOURCE_IDS, SOURCE_GROUPS } from '../domain/universe';
+
+const DOUBLE_TAP_WINDOW_MS = 220;
 
 export default function SourcesSheet({
   open,
@@ -15,24 +17,42 @@ export default function SourcesSheet({
   onResetDefault,
 }) {
   const [soloTapMode, setSoloTapMode] = useState(false);
-  const lastTapRef = useRef({ id: null, time: 0 });
+  const pendingTapRef = useRef({ id: null, timer: null });
+
+  useEffect(() => () => {
+    if (pendingTapRef.current.timer) {
+      window.clearTimeout(pendingTapRef.current.timer);
+    }
+  }, []);
+
   const activeSet = new Set(activeSources);
   const allActive = activeSources.length === ALL_SOURCE_IDS.length;
   const noneActive = activeSources.length === 0;
 
+  // Defer single-tap toggle briefly so a double-tap solos cleanly without mutating
+  // the saved pre-solo selection (matching macOS Stonks Chip.handleTap).
   const handleSourceTap = (id) => {
     if (soloTapMode) {
       onSoloSource(id);
       return;
     }
-    const now = Date.now();
-    if (lastTapRef.current.id === id && now - lastTapRef.current.time < 280) {
-      lastTapRef.current = { id: null, time: 0 };
-      onSoloSource(id);
-      return;
+    if (pendingTapRef.current.timer) {
+      window.clearTimeout(pendingTapRef.current.timer);
+      const prevId = pendingTapRef.current.id;
+      pendingTapRef.current = { id: null, timer: null };
+      if (prevId === id) {
+        onSoloSource(id);
+        return;
+      }
+      onToggleSource(prevId);
     }
-    lastTapRef.current = { id, time: now };
-    onToggleSource(id);
+    pendingTapRef.current = {
+      id,
+      timer: window.setTimeout(() => {
+        pendingTapRef.current = { id: null, timer: null };
+        onToggleSource(id);
+      }, DOUBLE_TAP_WINDOW_MS),
+    };
   };
 
   return (

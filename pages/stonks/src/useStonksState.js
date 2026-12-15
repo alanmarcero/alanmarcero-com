@@ -257,6 +257,24 @@ export function useStonksState() {
     });
   }, []);
 
+  const setMaState = useCallback((colId, state) => {
+    setUi((prev) => {
+      const maStates = { ...(prev.filters.maStates || {}) };
+      if (state === 'green' || state === 'red') maStates[colId] = state;
+      else delete maStates[colId];
+      return { ...prev, filters: { ...prev.filters, maStates } };
+    });
+  }, []);
+
+  const setSpyState = useCallback((colId, state) => {
+    setUi((prev) => {
+      const spyStates = { ...(prev.filters.spyStates || {}) };
+      if (state === 'green' || state === 'red') spyStates[colId] = state;
+      else delete spyStates[colId];
+      return { ...prev, filters: { ...prev.filters, spyStates } };
+    });
+  }, []);
+
   const setAllMovingAverageFilters = useCallback((state) => {
     setUi((prev) => {
       const maStates = {};
@@ -288,6 +306,33 @@ export function useStonksState() {
       const nextCols = { ...(prev.filters.columns || {}) };
       delete nextCols[columnId];
       return { ...prev, filters: { ...prev.filters, columns: nextCols } };
+    });
+  }, []);
+
+  const clearColumnAll = useCallback((columnId) => {
+    setUi((prev) => {
+      const nextCols = { ...(prev.filters.columns || {}) };
+      delete nextCols[columnId];
+      const nextFilters = { ...prev.filters, columns: nextCols };
+      if (columnId === 'ticker') {
+        nextFilters.pinnedOnly = false;
+        nextFilters.types = [];
+      } else if (columnId === 'marketCap') {
+        nextFilters.capFloor = null;
+      } else if (columnId === 'forwardPE') {
+        nextFilters.peBand = null;
+      }
+      if (prev.filters.maStates?.[columnId]) {
+        const maStates = { ...prev.filters.maStates };
+        delete maStates[columnId];
+        nextFilters.maStates = maStates;
+      }
+      if (prev.filters.spyStates?.[columnId]) {
+        const spyStates = { ...prev.filters.spyStates };
+        delete spyStates[columnId];
+        nextFilters.spyStates = spyStates;
+      }
+      return { ...prev, filters: nextFilters };
     });
   }, []);
 
@@ -394,9 +439,12 @@ export function useStonksState() {
     setPeBand,
     togglePinnedOnly,
     cycleTriState,
+    setMaState,
+    setSpyState,
     setAllMovingAverageFilters,
     setColumnFilter,
     clearColumnFilter,
+    clearColumnAll,
     removeActiveChip,
     clearAllFilters,
     setStatFilter,

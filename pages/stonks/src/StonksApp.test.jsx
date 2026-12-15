@@ -215,5 +215,80 @@ describe('StonksApp', () => {
     // Expand stat explanation
     fireEvent.click(screen.getByRole('button', { name: 'SPX·ChatGPT' }));
     expect(screen.getByText(/ChatGPT public release/)).toBeInTheDocument();
+
+    // Filter Stat Trends by category & verify removable active stat filter chip
+    fireEvent.click(screen.getByRole('button', { name: 'Risk' }));
+    const removeStatChip = screen.getByRole('button', { name: /Remove stat filter Category: Risk/ });
+    expect(removeStatChip).toBeInTheDocument();
+    fireEvent.click(removeStatChip);
+    expect(screen.queryByRole('button', { name: /Remove stat filter Category: Risk/ })).not.toBeInTheDocument();
+  });
+
+  it('keeps frozen SPY row in thead, syncs preset filters with ColumnFilterSheet, warns on Min > Max, and guards shortcuts while sheets are open', async () => {
+    const { container } = render(<StonksApp />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('BRK-B').length).toBeGreaterThan(0);
+    });
+
+    // Frozen SPY benchmark row is inside <thead>
+    expect(container.querySelector('thead tr.st-benchmark-row')).toBeInTheDocument();
+
+    // Set $100B+ preset inside FiltersSheet
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
+    const filtersDialog = screen.getByRole('dialog', { name: 'Filters' });
+
+    // Global shortcut '2' must NOT switch tabs while a sheet is open
+    fireEvent.keyDown(window, { key: '2' });
+    expect(screen.getByRole('button', { name: /Performance/ })).toHaveAttribute('aria-current', 'page');
+
+    fireEvent.click(within(filtersDialog).getByRole('button', { name: '$100B+' }));
+    fireEvent.click(within(filtersDialog).getByRole('button', { name: /Show \d+ results/ }));
+
+    // Mkt Cap column filter icon is lit and ColumnFilterSheet mirrors $100B+
+    const capFilterBtn = screen.getByRole('button', { name: 'Filter Mkt Cap' });
+    expect(capFilterBtn).toHaveClass('st-th__filter-btn--on');
+    fireEvent.click(capFilterBtn);
+
+    const capDialog = screen.getByRole('dialog', { name: 'Filter: Mkt Cap' });
+    expect(within(capDialog).getByRole('button', { name: '$100B+' })).toHaveAttribute('aria-pressed', 'true');
+
+    // Entering inverted Min > Max range triggers accessible alert
+    const minInput = within(capDialog).getByLabelText(/Min/);
+    const maxInput = within(capDialog).getByLabelText(/Max/);
+    fireEvent.change(minInput, { target: { value: '500' } });
+    fireEvent.change(maxInput, { target: { value: '100' } });
+    expect(within(capDialog).getByRole('alert')).toHaveTextContent(/greater than Max/i);
+
+    // Clicking Clear removes both preset capFloor and custom min/max
+    fireEvent.click(within(capDialog).getByRole('button', { name: 'Clear' }));
+    expect(within(capDialog).getByRole('button', { name: '$100B+' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(capDialog).queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('preserves prior active sources on double-tap solo and restores them on second double-tap', async () => {
+    render(<StonksApp />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('QQQ').length).toBeGreaterThan(0);
+    });
+
+    // Default active sources count is 2 (alwaysIn, marketETFs)
+    const sourcesBtn = screen.getByRole('button', { name: /Sources/ });
+    expect(sourcesBtn).toHaveTextContent('2');
+
+    fireEvent.click(sourcesBtn);
+    const dialog = screen.getByRole('dialog', { name: 'Sources' });
+    const alwaysInBtn = within(dialog).getByRole('button', { name: /Always In/ });
+
+    // Rapid double-tap solos Always In -> 1 active source
+    fireEvent.click(alwaysInBtn);
+    fireEvent.click(alwaysInBtn);
+    expect(within(dialog).getByText(/1 of 30 lists/)).toBeInTheDocument();
+
+    // Second rapid double-tap restores exact prior 2 sources
+    fireEvent.click(alwaysInBtn);
+    fireEvent.click(alwaysInBtn);
+    expect(within(dialog).getByText(/2 of 30 lists/)).toBeInTheDocument();
   });
 });

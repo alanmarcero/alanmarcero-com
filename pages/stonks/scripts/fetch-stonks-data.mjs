@@ -397,7 +397,10 @@ async function main() {
   const spxPeriod1 = Math.floor(Date.UTC(2022, 10, 20) / 1000); // before ChatGPT release (2022-11-30)
 
   const closeDate = mostRecentClose(now);
-  const dailyCutoff = closeDate ? Math.floor(closeDate.getTime() / 1000) : period2;
+  // Compare by Eastern calendar day (YYYY-MM-DD) rather than exact 4:00:00 PM second:
+  // Yahoo stamps today's closing daily bar with 4:00:01+ PM ET until late evening,
+  // so a strict timestamp <= 16:00:00 check drops today's completed session for equities/ETFs.
+  const lastCompletedDayKey = closeDate ? easternDayKey(closeDate) : easternDayKey(now);
 
   console.log(`Fetching Stonks universe (${ALL_UNIVERSE_SYMBOLS.length} symbols)...`);
   const session = await fetchYahooSession();
@@ -440,7 +443,8 @@ async function main() {
       const dCloses = [];
       const dTs = [];
       for (let i = 0; i < dailyRaw.closes.length; i += 1) {
-        if (isCrypto || dailyRaw.timestamps[i] <= dailyCutoff) {
+        const barDayKey = easternDayKey(new Date(dailyRaw.timestamps[i] * 1000));
+        if (isCrypto || barDayKey <= lastCompletedDayKey) {
           dCloses.push(dailyRaw.closes[i]);
           dTs.push(dailyRaw.timestamps[i]);
         }

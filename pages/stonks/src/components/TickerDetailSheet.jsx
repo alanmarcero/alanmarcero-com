@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import BottomSheet from './BottomSheet';
 import { MOVING_AVERAGE_COLUMNS, PERFORMANCE_COLUMNS } from '../domain/columns';
 import {
@@ -31,6 +31,13 @@ export default function TickerDetailSheet({
   const [lookupMsg, setLookupMsg] = useState(null);
   const [busySource, setBusySource] = useState(null);
 
+  useEffect(() => {
+    setCopied(false);
+    setListsExpanded(false);
+    setLookupMsg(null);
+    setBusySource(null);
+  }, [symbol]);
+
   if (!symbol) return null;
 
   const memberLists = new Set(listsContainingSymbol(symbol, membership));
@@ -58,6 +65,7 @@ export default function TickerDetailSheet({
         setLookupMsg(res?.error || `${symbol} isn't a valid symbol`);
         return;
       }
+      setListsExpanded(true);
     }
     onToggleList(symbol, sourceId);
   };

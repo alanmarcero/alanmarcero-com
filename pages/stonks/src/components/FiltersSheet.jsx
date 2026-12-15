@@ -8,7 +8,7 @@ import {
   PERFORMANCE_COLUMNS,
   VS_SPY_CHIP_IDS,
 } from '../domain/columns';
-import { isColumnFilterActive } from '../domain/filterSort';
+import { columnHasAnyFilter } from './TickerTable';
 
 const CAP_OPTIONS = [
   { label: '$100B+', value: 100 },
@@ -168,7 +168,7 @@ export default function FiltersSheet({
 
           <div className="st-group-section">
             <div className="st-group-section__head">
-              <h3>Moving Averages <span className="st-hint-inline">(tap: off → green → red)</span></h3>
+              <h3>Moving Averages</h3>
               <div className="st-inline-actions">
                 <button
                   type="button"
@@ -186,6 +186,7 @@ export default function FiltersSheet({
                 </button>
               </div>
             </div>
+            <p className="st-field-hint">Tap any chip to cycle: off → green (≥ 0%) → red (&lt; 0%)</p>
             <div className="st-chip-wrap">
               {MOVING_AVERAGE_CHIP_IDS.map((id) => {
                 const col = COLUMN_BY_ID[id];
@@ -208,8 +209,9 @@ export default function FiltersSheet({
 
           <div className="st-group-section">
             <div className="st-group-section__head">
-              <h3>vs SPY <span className="st-hint-inline">(tap: off → ≥ SPY → &lt; SPY)</span></h3>
+              <h3>vs SPY</h3>
             </div>
+            <p className="st-field-hint">Tap any chip to cycle: off → ≥ SPY → &lt; SPY</p>
             <div className="st-chip-wrap">
               {VS_SPY_CHIP_IDS.map((id) => {
                 const col = COLUMN_BY_ID[id];
@@ -242,8 +244,7 @@ export default function FiltersSheet({
               </div>
               <div className="st-col-filter-list">
                 {group.columns.map((col) => {
-                  const rule = filters.columns?.[col.id];
-                  const active = isColumnFilterActive(rule);
+                  const active = columnHasAnyFilter(col.id, filters);
                   return (
                     <button
                       key={col.id}
