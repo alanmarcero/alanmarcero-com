@@ -135,57 +135,6 @@ button {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Single-scroll native-app shell for Table & Stat Trends on portrait mobile + desktop */
-@media (min-height: 500px) {
-  .st-app--viewport-lock {
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
-  }
-
-  .st-app--viewport-lock .st-header,
-  .st-app--viewport-lock .st-tabs,
-  .st-app--viewport-lock .st-toolbar,
-  .st-app--viewport-lock .st-footer,
-  .st-app--viewport-lock .st-stats-footnote {
-    flex-shrink: 0;
-  }
-
-  .st-app--viewport-lock .st-main,
-  .st-app--viewport-lock .st-table-shell,
-  .st-app--viewport-lock .st-stats-page {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .st-app--viewport-lock .st-table-scroll,
-  .st-app--viewport-lock .st-table-scroll--stats {
-    flex: 1 1 0;
-    min-height: 0;
-    max-height: none;
-  }
-
-  .st-app--viewport-lock .st-stat-explain {
-    flex-shrink: 0;
-    max-height: 32dvh;
-    overflow-y: auto;
-  }
-}
-
-/* Mobile landscape: reclaim vertical space by unsticking header */
-@media (max-height: 480px) {
-  .st-header {
-    position: static;
-  }
-
-  .st-table-scroll,
-  .st-table-scroll--stats {
-    max-height: calc(100dvh - 48px);
-    min-height: 240px;
-  }
-}
-
 /* ==========================================================================
    Header & Marquee
    ========================================================================== */
@@ -1955,19 +1904,27 @@ th[aria-sort="descending"] .st-th__arrow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 6px 10px;
   border-top: 1px solid var(--st-line);
   background: var(--st-surface-inset);
   font-family: var(--st-font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--st-ink-faint);
+  white-space: nowrap;
+}
+
+.st-footer__left {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .st-footer__right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .st-footer__btn {
@@ -1975,7 +1932,8 @@ th[aria-sort="descending"] .st-th__arrow {
   background: transparent;
   color: var(--st-ink-muted);
   padding: 2px 4px;
-  font-size: 11px;
+  font-size: 10.5px;
+  white-space: nowrap;
 }
 
 .st-footer__btn:hover {
@@ -1985,4 +1943,59 @@ th[aria-sort="descending"] .st-th__arrow {
 .st-footer__link {
   color: var(--st-accent);
   text-decoration: none;
+}
+
+/* ==========================================================================
+   Viewport-Height Responsive Overrides (placed last to win CSS cascade)
+   ========================================================================== */
+
+/* Single-scroll native-app shell for Table & Stat Trends on portrait mobile + desktop */
+@media (min-height: 500px) {
+  .st-app--viewport-lock {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .st-app--viewport-lock .st-header,
+  .st-app--viewport-lock .st-tabs,
+  .st-app--viewport-lock .st-toolbar,
+  .st-app--viewport-lock .st-footer,
+  .st-app--viewport-lock .st-stats-footnote {
+    flex-shrink: 0;
+  }
+
+  .st-app--viewport-lock .st-main,
+  .st-app--viewport-lock .st-table-shell,
+  .st-app--viewport-lock .st-stats-page {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .st-app--viewport-lock .st-table-scroll,
+  .st-app--viewport-lock .st-table-scroll--stats {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .st-app--viewport-lock .st-stat-explain {
+    flex-shrink: 0;
+    max-height: 32dvh;
+    overflow-y: auto;
+  }
+}
+
+/* Mobile landscape: reclaim vertical space by unsticking header */
+@media (max-height: 480px) {
+  .st-header {
+    position: static;
+  }
+
+  .st-table-scroll,
+  .st-table-scroll--stats {
+    max-height: calc(100dvh - 48px);
+    min-height: 240px;
+  }
 }
