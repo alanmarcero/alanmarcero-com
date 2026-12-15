@@ -2,6 +2,7 @@ import {
   ALL_SOURCE_IDS,
   ALL_UNIVERSE_SYMBOLS,
   DEFAULT_SOURCE_IDS,
+  SOURCE_BY_ID,
   WATCHLIST_SOURCES,
   listsContainingSymbol,
   symbolsForSources,
@@ -52,6 +53,16 @@ describe('universe', () => {
     expect(ALL_UNIVERSE_SYMBOLS).toContain('SPY');
     expect(ALL_UNIVERSE_SYMBOLS).toContain('^GSPC');
     expect(ALL_UNIVERSE_SYMBOLS).toContain('BTC-USD');
+    expect(SOURCE_BY_ID.crushedBigNames).toBeUndefined();
+    expect(SOURCE_BY_ID.dow.name).toBe('Dow');
+    expect(SOURCE_BY_ID.dow.symbols).toHaveLength(30);
+    expect(SOURCE_BY_ID.dow.symbols).toContain('GOOGL');
+    expect(SOURCE_BY_ID.dow.symbols).not.toContain('VZ');
+    expect(SOURCE_BY_ID.degen.name).toBe('Degen Dow');
+    expect(SOURCE_BY_ID.degen.symbols).toHaveLength(30);
+    expect(SOURCE_BY_ID.degen.symbols).toContain('GME');
+    expect(SOURCE_BY_ID.degen.symbols).toContain('VST');
+    expect(SOURCE_BY_ID.degen.symbols).not.toContain('MEME');
   });
 
   it('supports adding and removing symbols via list membership overlay', () => {
