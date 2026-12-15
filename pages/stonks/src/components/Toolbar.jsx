@@ -1,16 +1,19 @@
 import { COLUMN_BY_ID } from '../domain/columns';
+import { SOURCE_BY_ID } from '../domain/universe';
 import { parseSearchTerms } from '../domain/filterSort';
 
 export default function Toolbar({
   searchText,
   onSearchChange,
   searchInputRef,
+  activeSources = [],
   activeSourceCount,
   activeFilterChips,
   sort,
   viewMode,
   shownCount,
   totalSourceCount,
+  knownQuotes,
   onOpenSources,
   onOpenFilters,
   onOpenSort,
@@ -18,10 +21,32 @@ export default function Toolbar({
   onRemoveChip,
   onClearAllFilters,
   onOpenQuickAdd,
+  onSearchSubmit,
 }) {
   const sortCol = COLUMN_BY_ID[sort?.columnId] || COLUMN_BY_ID.percent;
   const parsedTerms = parseSearchTerms(searchText);
   const singleSearchSymbol = parsedTerms.length === 1 ? parsedTerms[0].text : '';
+  const isKnownSymbol = Boolean(singleSearchSymbol && knownQuotes?.[singleSearchSymbol]);
+
+  const soloSourceName = activeSources.length === 1 ? SOURCE_BY_ID[activeSources[0]]?.name : null;
+  const activeSourceTitles = activeSources
+    .map((id) => SOURCE_BY_ID[id]?.name)
+    .filter(Boolean)
+    .join(', ');
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      onSearchSubmit?.(singleSearchSymbol);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      if (searchText) {
+        onSearchChange('');
+      } else {
+        e.currentTarget.blur();
+      }
+    }
+  };
 
   return (
     <section className="st-toolbar" aria-label="Watchlist controls">
@@ -34,6 +59,7 @@ export default function Toolbar({
             className="st-search-box__input"
             value={searchText}
             onChange={(e) => onSearchChange(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
             placeholder="Search symbol or name (t, = exact)"
             aria-label="Search symbols or company names"
             autoComplete="off"
@@ -57,9 +83,11 @@ export default function Toolbar({
             type="button"
             className="st-pill-btn st-pill-btn--accent"
             onClick={() => onOpenQuickAdd(singleSearchSymbol)}
-            title={`Add or edit ${singleSearchSymbol} list membership`}
+            title={isKnownSymbol
+              ? `Inspect ${singleSearchSymbol} details and lists`
+              : `Look up ${singleSearchSymbol} live and add to a list`}
           >
-            + {singleSearchSymbol}
+            {isKnownSymbol ? `${singleSearchSymbol} ↗` : `+ ${singleSearchSymbol}`}
           </button>
         )}
       </div>
@@ -69,8 +97,12 @@ export default function Toolbar({
           type="button"
           className={`st-pill-btn${activeSourceCount > 0 ? ' st-pill-btn--lit' : ''}`}
           onClick={onOpenSources}
+          aria-label={soloSourceName
+            ? `Sources: ${soloSourceName} (1 active)`
+            : `Sources (${activeSourceCount} active)`}
+          title={activeSourceTitles ? `Active sources: ${activeSourceTitles}` : 'Choose watchlist sources (S)'}
         >
-          <span>Sources</span>
+          <span className="st-pill-btn__source-label">{soloSourceName || 'Sources'}</span>
           <span className="st-badge">{activeSourceCount}</span>
         </button>
 
@@ -78,6 +110,7 @@ export default function Toolbar({
           type="button"
           className={`st-pill-btn${activeFilterChips.length > 0 ? ' st-pill-btn--active' : ''}`}
           onClick={onOpenFilters}
+          title="Filter watchlist (F)"
         >
           <span>Filters</span>
           {activeFilterChips.length > 0 && (
@@ -90,6 +123,7 @@ export default function Toolbar({
           className="st-pill-btn st-pill-btn--sort"
           onClick={onOpenSort}
           aria-label={`Sorted by ${sortCol.label} ${sort?.direction === 'asc' ? 'ascending' : 'descending'}. Open sort options`}
+          title="Sort columns (O)"
         >
           <span className="st-pill-btn__sort-label">{sortCol.label}</span>
           <span
@@ -105,7 +139,7 @@ export default function Toolbar({
           className="st-pill-btn st-pill-btn--view"
           onClick={onToggleViewMode}
           aria-label={`Switch to ${viewMode === 'table' ? 'cards' : 'table'} view`}
-          title={`Switch to ${viewMode === 'table' ? 'mobile cards' : 'data table'} view`}
+          title={`Switch to ${viewMode === 'table' ? 'mobile cards' : 'data table'} view (V)`}
         >
           {viewMode === 'table' ? 'Cards' : 'Table'}
         </button>

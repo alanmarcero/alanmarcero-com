@@ -8,9 +8,11 @@ export default function SourcesSheet({
   open,
   onClose,
   activeSources,
+  preSoloCount = 0,
   totalMatchedSymbols,
   onToggleSource,
   onSoloSource,
+  onRestorePreSolo,
   onToggleGroup,
   onSelectAll,
   onClearAll,
@@ -96,6 +98,15 @@ export default function SourcesSheet({
         <button type="button" className="st-chip" onClick={onResetDefault}>
           Default
         </button>
+        {preSoloCount > 0 && onRestorePreSolo && (
+          <button
+            type="button"
+            className="st-chip st-chip--accent st-chip--on"
+            onClick={onRestorePreSolo}
+          >
+            Restore ({preSoloCount})
+          </button>
+        )}
         <span className="st-bulk-bar__hint">
           {soloTapMode ? 'Tap any source to solo it' : 'Tap to toggle · double-tap to solo'}
         </span>

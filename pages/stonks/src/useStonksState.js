@@ -29,46 +29,134 @@ function defaultUIState() {
   };
 }
 
+function parseUrlOverrides(fallback) {
+  if (typeof window === 'undefined' || !window.location?.search) return null;
+  const params = new URLSearchParams(window.location.search);
+  const hasAny = ['p', 'v', 's', 'sort', 'q', 'f'].some((k) => params.has(k));
+  if (!hasAny) return null;
+
+  const patch = {};
+  const p = params.get('p');
+  if (p && PAGE_BY_ID[p]) patch.page = p;
+
+  const v = params.get('v');
+  if (v === 'cards' || v === 'table') patch.viewMode = v;
+
+  const s = params.get('s');
+  if (s !== null) {
+    if (s === 'ALL') {
+      patch.activeSources = [...ALL_SOURCE_IDS];
+    } else if (s === '') {
+      patch.activeSources = [];
+    } else {
+      const ids = s.split(',').filter((id) => Boolean(SOURCE_BY_ID[id]));
+      if (ids.length > 0) patch.activeSources = [...new Set(ids)];
+    }
+  }
+
+  const sortParam = params.get('sort');
+  if (sortParam) {
+    const [colId, dir] = sortParam.split(':');
+    const targetPage = patch.page || fallback.page;
+    const validDir = dir === 'asc' || dir === 'desc' ? dir : 'desc';
+    if (targetPage === 'statTrends' && colId) {
+      patch.sortOverride = { page: targetPage, sort: { columnId: colId, direction: validDir } };
+    } else if (colId && COLUMN_BY_ID[colId]) {
+      patch.sortOverride = { page: targetPage, sort: { columnId: colId, direction: validDir } };
+    }
+  }
+
+  const f = params.get('f');
+  if (f) {
+    try {
+      const parsed = JSON.parse(f);
+      if (parsed && typeof parsed === 'object') {
+        patch.filters = {
+          ...createEmptyFilters(),
+          ...parsed,
+          maStates: parsed.maStates || {},
+          spyStates: parsed.spyStates || {},
+          columns: parsed.columns || {},
+        };
+      }
+    } catch {
+      // ignore malformed filter param
+    }
+  }
+
+  const q = params.get('q');
+  if (q) patch.searchText = q;
+
+  return patch;
+}
+
+function loadInitialSearchText() {
+  if (typeof window === 'undefined' || !window.location?.search) return '';
+  return new URLSearchParams(window.location.search).get('q') || '';
+}
+
 function loadUIState() {
   const fallback = defaultUIState();
+  let state = fallback;
   try {
     const raw = window.localStorage.getItem(UI_STATE_KEY);
-    if (!raw) return fallback;
-    const saved = JSON.parse(raw);
-    const validSources = Array.isArray(saved.activeSources)
-      ? saved.activeSources.filter((id) => Boolean(SOURCE_BY_ID[id]))
-      : fallback.activeSources;
-    return {
-      ...fallback,
-      page: PAGE_BY_ID[saved.page] ? saved.page : fallback.page,
-      activeSources: validSources,
-      sorts: {
-        performance: saved.sorts?.performance?.columnId && COLUMN_BY_ID[saved.sorts.performance.columnId]
-          ? saved.sorts.performance
-          : fallback.sorts.performance,
-        movingAverages: saved.sorts?.movingAverages?.columnId && COLUMN_BY_ID[saved.sorts.movingAverages.columnId]
-          ? saved.sorts.movingAverages
-          : fallback.sorts.movingAverages,
-        statTrends: saved.sorts?.statTrends || fallback.sorts.statTrends,
-      },
-      filters: {
-        ...createEmptyFilters(),
-        ...(saved.filters || {}),
-        maStates: saved.filters?.maStates || {},
-        spyStates: saved.filters?.spyStates || {},
-        columns: saved.filters?.columns || {},
-      },
-      statFilters: {
-        ...createEmptyStatFilters(),
-        ...(saved.statFilters || {}),
-      },
-      pinsAdded: Array.isArray(saved.pinsAdded) ? saved.pinsAdded : [],
-      pinsRemoved: Array.isArray(saved.pinsRemoved) ? saved.pinsRemoved : [],
-      viewMode: saved.viewMode === 'cards' ? 'cards' : 'table',
-    };
+    if (raw) {
+      const saved = JSON.parse(raw);
+      const validSources = Array.isArray(saved.activeSources)
+        ? saved.activeSources.filter((id) => Boolean(SOURCE_BY_ID[id]))
+        : fallback.activeSources;
+      state = {
+        ...fallback,
+        page: PAGE_BY_ID[saved.page] ? saved.page : fallback.page,
+        activeSources: validSources,
+        sorts: {
+          performance: saved.sorts?.performance?.columnId && COLUMN_BY_ID[saved.sorts.performance.columnId]
+            ? saved.sorts.performance
+            : fallback.sorts.performance,
+          movingAverages: saved.sorts?.movingAverages?.columnId && COLUMN_BY_ID[saved.sorts.movingAverages.columnId]
+            ? saved.sorts.movingAverages
+            : fallback.sorts.movingAverages,
+          statTrends: saved.sorts?.statTrends || fallback.sorts.statTrends,
+        },
+        filters: {
+          ...createEmptyFilters(),
+          ...(saved.filters || {}),
+          maStates: saved.filters?.maStates || {},
+          spyStates: saved.filters?.spyStates || {},
+          columns: saved.filters?.columns || {},
+        },
+        statFilters: {
+          ...createEmptyStatFilters(),
+          ...(saved.statFilters || {}),
+        },
+        pinsAdded: Array.isArray(saved.pinsAdded) ? saved.pinsAdded : [],
+        pinsRemoved: Array.isArray(saved.pinsRemoved) ? saved.pinsRemoved : [],
+        viewMode: saved.viewMode === 'cards' ? 'cards' : 'table',
+      };
+    }
   } catch {
-    return fallback;
+    state = fallback;
   }
+
+  const urlPatch = parseUrlOverrides(fallback);
+  if (urlPatch) {
+    state = {
+      ...state,
+      ...(urlPatch.page ? { page: urlPatch.page } : {}),
+      ...(urlPatch.viewMode ? { viewMode: urlPatch.viewMode } : {}),
+      ...(urlPatch.activeSources ? { activeSources: urlPatch.activeSources } : {}),
+      ...(urlPatch.filters ? { filters: urlPatch.filters } : {}),
+      ...(urlPatch.sortOverride
+        ? {
+          sorts: {
+            ...state.sorts,
+            [urlPatch.sortOverride.page]: urlPatch.sortOverride.sort,
+          },
+        }
+        : {}),
+    };
+  }
+  return state;
 }
 
 function loadMembership() {
@@ -88,7 +176,7 @@ function loadMembership() {
 export function useStonksState() {
   const [ui, setUi] = useState(loadUIState);
   const [membership, setMembership] = useState(loadMembership);
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState(loadInitialSearchText);
   const [preSoloSources, setPreSoloSources] = useState(null);
 
   useEffect(() => {
@@ -179,6 +267,23 @@ export function useStonksState() {
       setPreSoloSources(prev.activeSources);
       return { ...prev, activeSources: [sourceId] };
     });
+  }, [preSoloSources]);
+
+  const enableSource = useCallback((sourceId) => {
+    if (!SOURCE_BY_ID[sourceId]) return;
+    setPreSoloSources(null);
+    setUi((prev) => (
+      prev.activeSources.includes(sourceId)
+        ? prev
+        : { ...prev, activeSources: [...prev.activeSources, sourceId] }
+    ));
+  }, []);
+
+  const restorePreSoloSources = useCallback(() => {
+    if (!preSoloSources) return;
+    const restored = preSoloSources;
+    setPreSoloSources(null);
+    setUi((prev) => ({ ...prev, activeSources: restored }));
   }, [preSoloSources]);
 
   const toggleSourceGroup = useCallback((groupIds) => {
@@ -366,6 +471,27 @@ export function useStonksState() {
     setUi((prev) => ({ ...prev, filters: createEmptyFilters() }));
   }, []);
 
+  const applyQuickScreen = useCallback((screenId) => {
+    const empty = createEmptyFilters();
+    let next = empty;
+    if (screenId === 'pinned') {
+      next = { ...empty, pinnedOnly: true };
+    } else if (screenId === 'largeCapLeaders') {
+      next = { ...empty, capFloor: 100, spyStates: { ytd: 'green' }, maStates: { sma200: 'green' } };
+    } else if (screenId === 'allMaGreen') {
+      const maStates = {};
+      for (const id of MOVING_AVERAGE_CHIP_IDS) maStates[id] = 'green';
+      next = { ...empty, maStates };
+    } else if (screenId === 'nearHigh') {
+      next = { ...empty, columns: { high: { mode: 'green' } } };
+    } else if (screenId === 'bear') {
+      next = { ...empty, columns: { high: { mode: 'bear' } } };
+    } else if (screenId === 'freshCross') {
+      next = { ...empty, columns: { sma200Days: { mode: 'fresh' } } };
+    }
+    setUi((prev) => ({ ...prev, filters: next }));
+  }, []);
+
   // Stat Trends filters
   const setStatFilter = useCallback((patch) => {
     setUi((prev) => ({
@@ -409,11 +535,54 @@ export function useStonksState() {
     setUi(defaultUIState());
   }, []);
 
+  const buildShareUrl = useCallback(() => {
+    const base = typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}`
+      : 'https://alanmarcero.com/stonks';
+    const params = new URLSearchParams();
+    if (ui.page !== 'performance') params.set('p', ui.page);
+    if (ui.viewMode !== 'table') params.set('v', ui.viewMode);
+
+    const isDefaultSources = ui.activeSources.length === DEFAULT_SOURCE_IDS.length
+      && DEFAULT_SOURCE_IDS.every((id) => ui.activeSources.includes(id));
+    if (!isDefaultSources) {
+      if (ui.activeSources.length === ALL_SOURCE_IDS.length) {
+        params.set('s', 'ALL');
+      } else {
+        params.set('s', ui.activeSources.join(','));
+      }
+    }
+
+    const activeSort = ui.sorts[ui.page];
+    if (activeSort?.columnId) {
+      const defSort = defaultUIState().sorts[ui.page];
+      if (!defSort || activeSort.columnId !== defSort.columnId || activeSort.direction !== defSort.direction) {
+        params.set('sort', `${activeSort.columnId}:${activeSort.direction}`);
+      }
+    }
+
+    if (searchText.trim()) params.set('q', searchText.trim());
+
+    const compactFilters = {};
+    if (ui.filters.pinnedOnly) compactFilters.pinnedOnly = true;
+    if (ui.filters.types?.length) compactFilters.types = ui.filters.types;
+    if (ui.filters.capFloor) compactFilters.capFloor = ui.filters.capFloor;
+    if (ui.filters.peBand) compactFilters.peBand = ui.filters.peBand;
+    if (Object.keys(ui.filters.maStates || {}).length) compactFilters.maStates = ui.filters.maStates;
+    if (Object.keys(ui.filters.spyStates || {}).length) compactFilters.spyStates = ui.filters.spyStates;
+    if (Object.keys(ui.filters.columns || {}).length) compactFilters.columns = ui.filters.columns;
+    if (Object.keys(compactFilters).length) params.set('f', JSON.stringify(compactFilters));
+
+    const qs = params.toString();
+    return qs ? `${base}?${qs}` : base;
+  }, [ui, searchText]);
+
   const customAddedSymbols = useMemo(() => Object.keys(membership.added || {}), [membership.added]);
 
   return {
     page: ui.page,
     activeSources: ui.activeSources,
+    preSoloCount: preSoloSources ? preSoloSources.length : 0,
     sorts: ui.sorts,
     filters: ui.filters,
     statFilters: ui.statFilters,
@@ -429,7 +598,9 @@ export function useStonksState() {
     selectSort,
     clearStatSort,
     toggleSource,
+    enableSource,
     soloSource,
+    restorePreSoloSources,
     toggleSourceGroup,
     selectAllSources,
     clearAllSources,
@@ -447,10 +618,12 @@ export function useStonksState() {
     clearColumnAll,
     removeActiveChip,
     clearAllFilters,
+    applyQuickScreen,
     setStatFilter,
     clearStatFilters,
     togglePin,
     toggleListMembership,
     resetView,
+    buildShareUrl,
   };
 }

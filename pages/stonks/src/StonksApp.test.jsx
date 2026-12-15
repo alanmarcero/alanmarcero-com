@@ -134,6 +134,7 @@ const MOCK_HISTORY = {
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.history.replaceState({}, '', '/stonks');
   global.fetch = jest.fn(async (url) => {
     const s = String(url);
     if (s.includes('/stonks-data/metrics.json')) return { ok: true, json: async () => MOCK_METRICS };
@@ -253,12 +254,17 @@ describe('StonksApp', () => {
     const capDialog = screen.getByRole('dialog', { name: 'Filter: Mkt Cap' });
     expect(within(capDialog).getByRole('button', { name: '$100B+' })).toHaveAttribute('aria-pressed', 'true');
 
-    // Entering inverted Min > Max range triggers accessible alert
+    // Entering inverted Min > Max range triggers accessible alert with 1-tap Swap button
     const minInput = within(capDialog).getByLabelText(/Min/);
     const maxInput = within(capDialog).getByLabelText(/Max/);
     fireEvent.change(minInput, { target: { value: '500' } });
     fireEvent.change(maxInput, { target: { value: '100' } });
     expect(within(capDialog).getByRole('alert')).toHaveTextContent(/greater than Max/i);
+
+    fireEvent.click(within(capDialog).getByRole('button', { name: 'Swap' }));
+    expect(within(capDialog).queryByRole('alert')).not.toBeInTheDocument();
+    expect(minInput).toHaveValue(100);
+    expect(maxInput).toHaveValue(500);
 
     // Clicking Clear removes both preset capFloor and custom min/max
     fireEvent.click(within(capDialog).getByRole('button', { name: 'Clear' }));
@@ -266,7 +272,7 @@ describe('StonksApp', () => {
     expect(within(capDialog).queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('preserves prior active sources on double-tap solo and restores them on second double-tap', async () => {
+  it('preserves prior active sources on double-tap solo, shows solo name on toolbar, and offers 1-tap Restore', async () => {
     render(<StonksApp />);
 
     await waitFor(() => {
@@ -281,14 +287,75 @@ describe('StonksApp', () => {
     const dialog = screen.getByRole('dialog', { name: 'Sources' });
     const alwaysInBtn = within(dialog).getByRole('button', { name: /Always In/ });
 
-    // Rapid double-tap solos Always In -> 1 active source
+    // Rapid double-tap solos Always In -> 1 active source and exposes Restore (2)
     fireEvent.click(alwaysInBtn);
     fireEvent.click(alwaysInBtn);
     expect(within(dialog).getByText(/1 of 30 lists/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Restore (2)' })).toBeInTheDocument();
 
-    // Second rapid double-tap restores exact prior 2 sources
-    fireEvent.click(alwaysInBtn);
-    fireEvent.click(alwaysInBtn);
-    expect(within(dialog).getByText(/2 of 30 lists/)).toBeInTheDocument();
+    // Toolbar pill shows solo source name "Always In"
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+    expect(screen.getByRole('button', { name: /Sources: Always In/ })).toHaveTextContent('Always In');
+
+    // Reopen and use 1-tap Restore (2)
+    fireEvent.click(screen.getByRole('button', { name: /Sources: Always In/ }));
+    const dialog2 = screen.getByRole('dialog', { name: 'Sources' });
+    fireEvent.click(within(dialog2).getByRole('button', { name: 'Restore (2)' }));
+    expect(within(dialog2).getByText(/2 of 30 lists/)).toBeInTheDocument();
+  });
+
+  it('supports cross-list search fallback, 1-tap Quick Screens, Detail Sheet stepper + 52W range + metric jump, Cards 1-tap pin, clickable marquee, and URL hydration', async () => {
+    render(<StonksApp />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('BRK-B').length).toBeGreaterThan(0);
+    });
+
+    // Cross-list search fallback: NVDA is in unselected Big Tech / Semis lists
+    const search = screen.getByRole('searchbox', { name: /Search symbols/i });
+    fireEvent.change(search, { target: { value: 'NVDA' } });
+    expect(screen.getByText('Not in your active lists')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Enable/ })).toBeInTheDocument();
+    fireEvent.keyDown(search, { key: 'Escape' });
+    expect(search).toHaveValue('');
+
+    // Detail Sheet stepper, 52W range bar, and clickable metric jump to ColumnFilterSheet
+    fireEvent.click(screen.getByRole('button', { name: /Inspect BRK-B/ }));
+    const detail = screen.getByRole('dialog', { name: 'BRK-B' });
+    expect(within(detail).getByLabelText(/52-week range position/i)).toBeInTheDocument();
+    expect(within(detail).getByRole('button', { name: /Next ticker/ })).toBeInTheDocument();
+    fireEvent.click(within(detail).getByRole('button', { name: /YTD/ }));
+    expect(screen.getByRole('dialog', { name: 'Filter: YTD' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Done/ }));
+
+    // 1-tap Quick Screen in FiltersSheet
+    fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
+    const fDialog = screen.getByRole('dialog', { name: 'Filters' });
+    fireEvent.click(within(fDialog).getByRole('button', { name: '$100B+ Leaders' }));
+    fireEvent.click(within(fDialog).getByRole('button', { name: /Show \d+ results/ }));
+    expect(screen.getByRole('button', { name: /Remove filter Cap \$100B\+/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+
+    // Cards view 1-tap Pin button
+    fireEvent.click(screen.getByRole('button', { name: /Switch to cards view/i }));
+    const pinBtn = screen.getByRole('button', { name: 'Pin BRK-B' });
+    fireEvent.click(pinBtn);
+    expect(screen.getByRole('button', { name: 'Unpin BRK-B' })).toBeInTheDocument();
+
+    // Clickable marquee item opens Detail Sheet
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect BTC' }));
+    expect(screen.getByRole('dialog', { name: 'BTC-USD' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close BTC-USD' }));
+  });
+
+  it('hydrates view state cleanly from shareable URL query parameters', async () => {
+    window.history.replaceState({}, '', '/stonks?p=movingAverages&v=cards&s=alwaysIn');
+    render(<StonksApp />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Moving Averages/ })).toHaveAttribute('aria-current', 'page');
+    });
+    expect(screen.getByRole('button', { name: /Switch to table view/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Sources: Always In/ })).toHaveTextContent('Always In');
   });
 });

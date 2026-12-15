@@ -10,6 +10,15 @@ import {
 } from '../domain/columns';
 import { columnHasAnyFilter } from './TickerTable';
 
+const QUICK_SCREENS = [
+  { id: 'largeCapLeaders', label: '$100B+ Leaders', desc: 'Cap ≥ $100B · YTD ≥ SPY · >200D' },
+  { id: 'allMaGreen', label: 'All MAs Green', desc: 'Above all 5 daily & weekly MAs' },
+  { id: 'nearHigh', label: 'Near 52W High', desc: 'Within 5% of 52W closing high' },
+  { id: 'bear', label: 'Bear ≤ -20%', desc: 'Down 20%+ from 52W high' },
+  { id: 'freshCross', label: 'Fresh 200D Cross', desc: 'Just crossed 200-day SMA' },
+  { id: 'pinned', label: 'Pinned ★', desc: 'Only your starred tickers' },
+];
+
 const CAP_OPTIONS = [
   { label: '$100B+', value: 100 },
   { label: '$250B+', value: 250 },
@@ -35,6 +44,7 @@ export default function FiltersSheet({
   onCycleMa,
   onSetAllMa,
   onCycleSpy,
+  onApplyQuickScreen,
   onOpenColumnFilter,
   onClearAll,
 }) {
@@ -96,6 +106,27 @@ export default function FiltersSheet({
 
       {tab === 'quick' ? (
         <div className="st-filter-sections">
+          {onApplyQuickScreen && (
+            <div className="st-group-section">
+              <div className="st-group-section__head">
+                <h3>1-Tap Screens</h3>
+              </div>
+              <div className="st-chip-wrap">
+                {QUICK_SCREENS.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="st-chip st-chip--sm"
+                    title={s.desc}
+                    onClick={() => onApplyQuickScreen(s.id)}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="st-group-section">
             <div className="st-group-section__head">
               <h3>Type &amp; Pins</h3>
