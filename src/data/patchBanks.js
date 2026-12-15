@@ -23,14 +23,17 @@ export const patchBanks = [
   },
   {
     name: 'Nord Lead 3 and Nord Rack 3',
-    instruments: ['Nord Lead 3', 'Nord Rack 3'],
+    instruments: ['Nord Lead 3', 'Nord Rack 3', 'OpenAM-NL3', 'OpenAM-NL3-HW'],
     hardware: [
       { name: 'Clavia Nord Lead 3', url: 'https://www.nordkeyboards.com/' },
       { name: 'Clavia Nord Rack 3', url: 'https://www.nordkeyboards.com/' },
     ],
-    software: [],
+    software: [
+      { name: 'OpenAM-NL3 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3-releases' },
+      { name: 'OpenAM-NL3-HW (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3-HW' },
+    ],
     formats: ['.syx', '.MID'],
-    description: '128 uplifting and progressive trance patches for the Nord Lead 3 and Nord Rack 3 FM engine.',
+    description: '128 uplifting and progressive trance patches for the Nord Lead 3, Nord Rack 3, OpenAM-NL3, and OpenAM-NL3-HW FM engine.',
     count: 128,
     audioDemo: ['4KB7t5v5jJc'],
     downloadLink: '/banks/Alan-M_Nord_Lead_3.zip',
@@ -67,7 +70,7 @@ export const patchBanks = [
       { name: 'Roland SH-01A', url: 'https://www.roland.com/us/products/sh-01a/' },
     ],
     software: [
-      { name: 'OpenAM-01 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM01-releases' },
+      { name: 'OpenAM-01 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-01-releases' },
     ],
     formats: ['.PRM'],
     description: '64 trance, EDM, and synthwave patches. Basses, leads, pads, and plucks for Roland\'s SH-101 Boutique.',
@@ -135,7 +138,7 @@ export const patchBanks = [
   },
   {
     name: 'Nord Lead 2X, Nord Lead 2, DiscoDSP Discovery Pro',
-    instruments: ['Nord Lead 2X', 'Nord Lead 2', 'Nord Rack 2X', 'Nord Rack 2', 'discoDSP Discovery', 'DiscoDSP Discovery Pro', 'The Usual Suspects Nodal Red 2x', 'discoDSP Retromulator'],
+    instruments: ['Nord Lead 2X', 'Nord Lead 2', 'Nord Rack 2X', 'Nord Rack 2', 'discoDSP Discovery', 'DiscoDSP Discovery Pro', 'The Usual Suspects Nodal Red 2x', 'discoDSP Retromulator', 'OpenAM-NL3', 'OpenAM-NL3-HW'],
     hardware: [
       { name: 'Clavia Nord Lead 2 / 2X', url: 'https://www.nordkeyboards.com/' },
       { name: 'Clavia Nord Rack 2 / 2X', url: 'https://www.nordkeyboards.com/' },
@@ -146,9 +149,11 @@ export const patchBanks = [
       { name: 'discoDSP Discovery Pro', url: 'https://www.discodsp.com/discoverypro/' },
       { name: 'The Usual Suspects Nodal Red 2x (GitHub)', url: 'https://github.com/dsp56300/gearmulator' },
       { name: 'discoDSP Retromulator', url: 'https://www.discodsp.com/retromulator/' },
+      { name: 'OpenAM-NL3 (via NL2-for-NL3 bank, GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3-releases' },
+      { name: 'OpenAM-NL3-HW (via NL2-for-NL3 bank, GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3-HW' },
     ],
     formats: ['.syx', '.MID', '.fxb'],
-    description: '128 trance patches for Nord Lead 2/2X and Nord Rack 2/2X hardware, discoDSP Discovery and Discovery Pro, The Usual Suspects Nodal Red 2x, and discoDSP Retromulator.',
+    description: '128 trance patches for Nord Lead 2/2X and Nord Rack 2/2X hardware, discoDSP Discovery and Discovery Pro, The Usual Suspects Nodal Red 2x, discoDSP Retromulator, and OpenAM-NL3 / OpenAM-NL3-HW (via NL2-for-NL3 bank).',
     count: 128,
     audioDemo: ['821zcTGdt1c', 'fLQ8gW8Op-Q'],
     downloadLink: '/banks/Alan_M_Nord_Lead_2x.zip',
@@ -162,7 +167,7 @@ export const patchBanks = [
       { name: 'Roland JP-08', url: 'https://www.roland.com/us/products/jp-08/' },
     ],
     software: [
-      { name: 'OpenAM-08 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM08-releases' },
+      { name: 'OpenAM-08 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-08-releases' },
     ],
     formats: ['.PRM'],
     description: '88 trance and synthwave patches for Roland\'s Jupiter-8 Boutique module. Basses, leads, pads, and plucks.',
