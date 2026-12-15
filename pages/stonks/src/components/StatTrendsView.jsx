@@ -276,7 +276,12 @@ export default function StatTrendsView({
                           setExpandedId(isSelected ? null : row.id);
                         }}
                       >
-                        {row.label}
+                        <span>{row.label}</span>
+                        {row.trend && (
+                          <span className={`st-stat-inline-trend st-tone--${tTone}`} aria-hidden="true">
+                            {trendArrow(row.trend)}
+                          </span>
+                        )}
                       </button>
                     </th>
 
