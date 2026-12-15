@@ -23,6 +23,8 @@ describe('PluginsPage', () => {
 
     expect(screen.queryByText('Why does this exist?')).not.toBeInTheDocument();
 
+    expect(PLUGINS).toHaveLength(32);
+
     PLUGINS.forEach((plugin) => {
       expect(screen.getByRole('heading', { name: plugin.name })).toBeInTheDocument();
       expect(screen.getByText(plugin.summary)).toBeInTheDocument();
@@ -41,7 +43,18 @@ describe('PluginsPage', () => {
     });
 
     const kicker = screen.getByRole('img', { name: 'openKicker editor' });
-    expect(kicker).toHaveAttribute('src', PLUGINS[0].shotUrl);
+    expect(kicker).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/alanmarcero/openKicker-releases/main/docs/screenshots/preview.png',
+    );
+    expect(screen.getByRole('img', { name: 'OpenAM-NL3 editor' })).toHaveAttribute(
+      'src',
+      '/img/plugins/OpenAM-NL3.png',
+    );
+    expect(screen.getByRole('img', { name: 'OpenAM-NL3-HW editor' })).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/alanmarcero/OpenAM-NL3-HW/main/docs/screenshots/preview.png',
+    );
     fireEvent.error(kicker);
     expect(screen.getByText('Screenshot unavailable')).toBeInTheDocument();
   });
@@ -50,13 +63,13 @@ describe('PluginsPage', () => {
     window.sessionStorage?.clear();
     const originalFetch = global.fetch;
     global.fetch = jest.fn((url) => {
-      if (String(url).includes('/openEDMKick-releases/releases/latest')) {
+      if (String(url).includes('/openKicker-releases/releases/latest')) {
         return Promise.resolve({
           ok: true,
           json: () =>
             Promise.resolve({
               tag_name: 'v3.10.0',
-              html_url: 'https://github.com/alanmarcero/openEDMKick-releases/releases/tag/v3.10.0',
+              html_url: 'https://github.com/alanmarcero/openKicker-releases/releases/tag/v3.10.0',
               body: '- Zero-delay feedback SVF filters\n\n![shot](https://example.com/shot.png)',
             }),
         });

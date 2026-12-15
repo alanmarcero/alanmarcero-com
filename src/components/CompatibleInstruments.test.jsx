@@ -27,11 +27,11 @@ describe('CompatibleInstruments', () => {
     );
     expect(screen.getByRole('link', { name: 'OpenAM-01 (GitHub)' })).toHaveAttribute(
       'href',
-      'https://github.com/alanmarcero/OpenAM01-releases'
+      'https://github.com/alanmarcero/OpenAM-01-releases'
     );
     expect(screen.getByRole('link', { name: 'OpenAM-08 (GitHub)' })).toHaveAttribute(
       'href',
-      'https://github.com/alanmarcero/OpenAM08-releases'
+      'https://github.com/alanmarcero/OpenAM-08-releases'
     );
     expect(screen.getByRole('link', { name: 'OpenAM-SP (GitHub)' })).toHaveAttribute(
       'href',
@@ -40,6 +40,26 @@ describe('CompatibleInstruments', () => {
     expect(screen.getByRole('link', { name: 'OpenAM-R2 (GitHub)' })).toHaveAttribute(
       'href',
       'https://github.com/alanmarcero/OpenAM-R2-releases'
+    );
+    expect(screen.getByRole('link', { name: 'OpenAM-NL3 (GitHub)' })).toHaveAttribute(
+      'href',
+      'https://github.com/alanmarcero/OpenAM-NL3-releases'
+    );
+    expect(screen.getByRole('link', { name: 'OpenAM-NL3-HW (GitHub)' })).toHaveAttribute(
+      'href',
+      'https://github.com/alanmarcero/OpenAM-NL3-HW'
+    );
+    expect(
+      screen.getByRole('link', { name: 'OpenAM-NL3 (via NL2-for-NL3 bank, GitHub)' })
+    ).toHaveAttribute(
+      'href',
+      'https://github.com/alanmarcero/OpenAM-NL3-releases'
+    );
+    expect(
+      screen.getByRole('link', { name: 'OpenAM-NL3-HW (via NL2-for-NL3 bank, GitHub)' })
+    ).toHaveAttribute(
+      'href',
+      'https://github.com/alanmarcero/OpenAM-NL3-HW'
     );
     expect(screen.queryByText('Audio Demo MIDIs')).not.toBeInTheDocument();
   });

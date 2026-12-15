@@ -7,7 +7,7 @@ const latestReleaseApiUrl = (repo) =>
 const shotUrl = (repo) =>
   `https://raw.githubusercontent.com/alanmarcero/${repo}/main/docs/screenshots/preview.png`;
 
-// Facts are taken from each repo's README. openKicker's repository is openEDMKick.
+// Facts are taken from each repo's README.
 export const MANAGER = {
   name: 'OpenVST Manager',
   summary: 'Installs, updates, and manages the plugins.',
@@ -18,7 +18,7 @@ export const BETA_NOTE = 'All plugins are in beta. The macOS and Linux builds ar
 
 export const PLUGINS = [
   {
-    repo: 'openEDMKick-releases',
+    repo: 'openKicker-releases',
     name: 'openKicker',
     summary: 'Pitched trance kicks and layered drum hits. MIDI notes set the kick pitch.',
   },
@@ -83,12 +83,12 @@ export const PLUGINS = [
     summary: 'A step sequencer and sample player that arranges four pages into a song.',
   },
   {
-    repo: 'OpenAM01-releases',
+    repo: 'OpenAM-01-releases',
     name: 'OpenAM-01',
     summary: 'SH-01A-inspired polysynth pre-loaded with my 64-patch SH-01A bank, with 24 voices, dot-matrix LCD, arpeggio, 100-step sequencer, and .PRM patch loading.',
   },
   {
-    repo: 'OpenAM08-releases',
+    repo: 'OpenAM-08-releases',
     name: 'OpenAM-08',
     summary: 'JP-08-inspired dual-part polysynth pre-loaded with my JP-08 patch bank (64 patches, 8 patch presets, 16 patterns), with 24 voices, JUNO-106 and CE-1 choruses, and .PRM backup loading.',
   },
@@ -102,10 +102,86 @@ export const PLUGINS = [
     name: 'OpenAM-R2',
     summary: "Prophet Rev2-inspired bi-timbral polysynth pre-loaded with my 128-patch Prophet '08 bank (with '08 mode), 24 voices, and Prophet '08 and Rev2 SysEx patch loading and saving.",
   },
+  {
+    repo: 'OpenAM-NL3-releases',
+    name: 'OpenAM-NL3',
+    shotUrl: '/img/plugins/OpenAM-NL3.png',
+    summary: 'Nord Lead 3-inspired clean-room VA, FM, and morphing polysynth pre-loaded with 256 patches (my NL3 and NL2-for-NL3 banks), Dual Unison, Chord Memory, arpeggiator, and bit-exact OS v1.20 .syx/.mid loading and saving.',
+  },
+  {
+    repo: 'OpenAM-NL3-HW',
+    name: 'OpenAM-NL3-HW',
+    summary: 'Hardware-level Clavia Nord Lead 3 emulator running OS v1.20 firmware on emulated MC68331 and 6x DSP56362 silicon, with 26 LED-ring encoders, .syx import, and Silicon Hardware Inspector. Bring your own Nord Lead 3 OS v1.20 ROM.',
+  },
+  {
+    repo: 'OpenAM-NL1',
+    name: 'OpenAM-NL1',
+    summary: 'Hardware-level Clavia Nord Lead 1 emulator running v2.70 EPROM firmware on an emulated MC68331 and 1x (4-voice) or 3x (12-voice) DSP56002 chain, with .syx import and 24C16 EEPROM recall. Bring your own Nord Lead 1 EPROM.',
+  },
+  {
+    repo: 'OpenAM-ProphetVS',
+    name: 'OpenAM-ProphetVS',
+    summary: 'Hardware-level Sequential Circuits Prophet VS emulator running OS r1.2 firmware on an emulated MC68000 with 4x I-625 digital oscillators, 8x CEM3379 analog voices, dual BBD chorus, and 2D vector joystick. Bring your own Prophet VS EPROM.',
+  },
+  {
+    repo: 'OpenAM-PSS480',
+    name: 'OpenAM-PSS480',
+    summary: 'Hardware-level Yamaha PortaSound PSS-480/580 emulator running 65C02 firmware and YM3420 2-op FM plus YM3419 PCM drums, Stereo Symphonic chorus, 100 voices, and 100 rhythms. Bring your own PSS-480/580 ROMs.',
+  },
+  {
+    repo: 'OpenAM-PSS680',
+    name: 'OpenAM-PSS680',
+    summary: 'Hardware-level Yamaha PortaSound PSS-680 emulator running 65C02 firmware on emulated YM3420 FM, YM3419 32-wave PCM drums, Deep FM SysEx Matrix, and stereo chorus. Bring your own PSS-680 ROMs.',
+  },
+  {
+    repo: 'OpenAM-Pulse',
+    name: 'OpenAM-Pulse',
+    summary: 'Hardware-level Waldorf Pulse and Pulse+ emulator running dual MC68HC11E1 microcontrollers in lockstep with a 24 dB/oct transistor ladder filter, 3 oscillators, and live Pulse/Pulse+ OS switching. Bring your own Pulse EPROM.',
+  },
+  {
+    repo: 'OpenAM-SX240',
+    name: 'OpenAM-SX240',
+    summary: 'Hardware-level Kawai SX-240 emulator running dual 8031 microcontrollers in lockstep with 8x SSM2044 analog voices, ST-17 triple-phase BBD ensemble, and Stock/Tauntek OS switching. Bring your own SX-240 EPROMs.',
+  },
+  {
+    repo: 'OpenAM-TX802',
+    name: 'OpenAM-TX802',
+    summary: 'C++20 hardware-level Yamaha TX802 8-part, 16-voice, 6-operator FM emulator running XB224 firmware on an emulated HD63B03Y with YM3609/YM2604 synthesis, PCM54HP 16-bit DAC, and live FM scope. Bring your own TX802 XB224 ROM.',
+  },
+  {
+    repo: 'OpenAM-TX802-Classic',
+    name: 'OpenAM-TX802-Classic',
+    summary: 'C++17 multi-format (VST3, AU, LV2, Standalone) hardware-level Yamaha TX802 FM emulator running XB224 firmware on an emulated HD63B03Y with YM3609/YM2604 synthesis, PCM54HP DAC, and companion preset ROM. Bring your own TX802 XB224 ROM.',
+  },
+  {
+    repo: 'OpenAM-AN1x',
+    name: 'OpenAM-AN1x',
+    summary: 'Hardware-level Yamaha AN1x 10-voice virtual-analog emulator running v1.04 firmware on an emulated H8/3002 CPU with dual YSS236 VOP3 DSPs, YSS233 multi-effects, and ribbon controller. Bring your own AN1x v1.04 ROM.',
+  },
+  {
+    repo: 'OpenAM-JX8P',
+    name: 'OpenAM-JX8P',
+    summary: 'Hardware-level Roland JX-8P 6-voice analog emulator running dual HD6303R and 8031 v2.1 firmware ROMs in lockstep with IR3R05 filters, BBD stereo chorus, virtual M-16C cartridge, and docked PG-800 programmer. Bring your own JX-8P v2.1 EPROMs.',
+  },
+  {
+    repo: 'OpenAM-QS61',
+    name: 'OpenAM-QS61',
+    summary: 'Hardware-level Alesis QS6.1 64-voice emulator running Hitachi H8/510 firmware with SG/FX/Keyscan ASICs, custom HD44780 LCD, Silicon Hardware Inspector, and optional 16 MB Sound ROM support. Bring your own QS6.1 EPROM.',
+  },
+  {
+    repo: 'winamp-classic-equalizer-vst-releases',
+    name: 'Winamp Classic Equalizer',
+    summary: "Ten-band graphic equalizer modeled on Winamp's classic 275x116 EQ window with 4Front EQ10 and Constant-Q engines, Windowshade mode, skin loading, and .eqf presets. Private use only.",
+  },
+  {
+    repo: 'winamp-classic-visualizer-vst-releases',
+    name: 'Winamp Classic Visualizer',
+    summary: 'Classic 76x16 Winamp spectrum analyzer and oscilloscope VST3 with zero-latency audio passthrough, peak falloff controls, refresh rate options, and viscolor.txt skin palettes. Private use only.',
+  },
 ].map((plugin) => ({
   ...plugin,
   repoUrl: repoUrl(plugin.repo),
   releasesUrl: releasesUrl(plugin.repo),
   latestReleaseApiUrl: latestReleaseApiUrl(plugin.repo),
-  shotUrl: shotUrl(plugin.repo),
+  shotUrl: plugin.shotUrl ?? shotUrl(plugin.repo),
 }));
