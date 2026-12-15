@@ -105,17 +105,90 @@ export default function StatTrendsView({
     el.scrollLeft = el.scrollWidth;
   }, [table.days.length]);
 
-  const activeFilterCount = [
-    statFilters.query?.trim(),
-    statFilters.category !== 'all' ? statFilters.category : '',
-    statFilters.trend !== 'all' ? statFilters.trend : '',
-    statFilters.tone !== 'all' ? statFilters.tone : '',
-    statFilters.nowMin,
-    statFilters.nowMax,
-    statFilters.startMin,
-    statFilters.startMax,
-    statFilters.dayColumn && (statFilters.dayMin !== '' || statFilters.dayMax !== '') ? statFilters.dayColumn : '',
-  ].filter(Boolean).length;
+  const activeStatChips = useMemo(() => {
+    const chips = [];
+    if (statFilters.query?.trim()) {
+      chips.push({
+        id: 'query',
+        label: `Search: "${statFilters.query.trim()}"`,
+        tone: 'accent',
+        onRemove: () => onSetStatFilter({ query: '' }),
+      });
+    }
+    if (statFilters.category && statFilters.category !== 'all') {
+      const cat = CATEGORY_OPTIONS.find((c) => c.id === statFilters.category);
+      chips.push({
+        id: 'category',
+        label: `Category: ${cat?.label || statFilters.category}`,
+        tone: 'accent',
+        onRemove: () => onSetStatFilter({ category: 'all' }),
+      });
+    }
+    if (statFilters.trend && statFilters.trend !== 'all') {
+      const tr = TREND_OPTIONS.find((t) => t.id === statFilters.trend);
+      chips.push({
+        id: 'trend',
+        label: `Trend: ${tr?.label || statFilters.trend}`,
+        tone: statFilters.trend === 'up' ? 'green' : statFilters.trend === 'down' ? 'red' : 'accent',
+        onRemove: () => onSetStatFilter({ trend: 'all' }),
+      });
+    }
+    if (statFilters.tone && statFilters.tone !== 'all') {
+      const tn = TONE_OPTIONS.find((t) => t.id === statFilters.tone);
+      chips.push({
+        id: 'tone',
+        label: `Now: ${tn?.label || statFilters.tone}`,
+        tone: statFilters.tone === 'green' || statFilters.tone === 'red' ? statFilters.tone : 'accent',
+        onRemove: () => onSetStatFilter({ tone: 'all' }),
+      });
+    }
+    if (statFilters.nowMin !== '' || statFilters.nowMax !== '') {
+      const parts = [];
+      if (statFilters.nowMin !== '') parts.push(`≥ ${statFilters.nowMin}`);
+      if (statFilters.nowMax !== '') parts.push(`≤ ${statFilters.nowMax}`);
+      chips.push({
+        id: 'nowRange',
+        label: `Now ${parts.join(' & ')}`,
+        tone: 'accent',
+        onRemove: () => onSetStatFilter({ nowMin: '', nowMax: '' }),
+      });
+    }
+    if (statFilters.startMin !== '' || statFilters.startMax !== '') {
+      const parts = [];
+      if (statFilters.startMin !== '') parts.push(`≥ ${statFilters.startMin}`);
+      if (statFilters.startMax !== '') parts.push(`≤ ${statFilters.startMax}`);
+      chips.push({
+        id: 'startRange',
+        label: `Start ${parts.join(' & ')}`,
+        tone: 'accent',
+        onRemove: () => onSetStatFilter({ startMin: '', startMax: '' }),
+      });
+    }
+    if (statFilters.dayColumn && (statFilters.dayMin !== '' || statFilters.dayMax !== '')) {
+      const parts = [];
+      if (statFilters.dayMin !== '') parts.push(`≥ ${statFilters.dayMin}`);
+      if (statFilters.dayMax !== '') parts.push(`≤ ${statFilters.dayMax}`);
+      chips.push({
+        id: 'dayRange',
+        label: `${formatDayHeader(statFilters.dayColumn)} ${parts.join(' & ')}`,
+        tone: 'accent',
+        onRemove: () => onSetStatFilter({ dayColumn: '', dayMin: '', dayMax: '' }),
+      });
+    }
+    return chips;
+  }, [statFilters, onSetStatFilter]);
+
+  const activeFilterCount = activeStatChips.length;
+
+  const isRangeInverted = (minStr, maxStr) => {
+    if (minStr === '' || maxStr === '' || minStr == null || maxStr == null) return false;
+    const min = Number(minStr);
+    const max = Number(maxStr);
+    return Number.isFinite(min) && Number.isFinite(max) && min > max;
+  };
+  const nowInverted = isRangeInverted(statFilters.nowMin, statFilters.nowMax);
+  const startInverted = isRangeInverted(statFilters.startMin, statFilters.startMax);
+  const dayInverted = Boolean(statFilters.dayColumn) && isRangeInverted(statFilters.dayMin, statFilters.dayMax);
 
   const expandedStat = visibleRows.find((r) => r.id === expandedId)
     || table.rows.find((r) => r.id === expandedId)
@@ -207,6 +280,30 @@ export default function StatTrendsView({
             {visibleRows.length}/{table.rows.length} · {table.days.length}d
           </span>
         </div>
+
+        {activeStatChips.length > 0 && (
+          <div className="st-active-filters" role="region" aria-label="Active stat filters">
+            {activeStatChips.map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                className={`st-active-chip st-active-chip--${chip.tone}`}
+                onClick={chip.onRemove}
+                aria-label={`Remove stat filter ${chip.label}`}
+              >
+                <span>{chip.label}</span>
+                <span aria-hidden="true">✕</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              className="st-active-chip st-active-chip--clear"
+              onClick={onClearStatFilters}
+            >
+              Clear all
+            </button>
+          </div>
+        )}
       </div>
 
       <div
@@ -459,6 +556,11 @@ export default function StatTrendsView({
               />
             </label>
           </div>
+          {nowInverted && (
+            <p className="st-error-text" role="alert">
+              Now Min ({statFilters.nowMin}) is greater than Now Max ({statFilters.nowMax}).
+            </p>
+          )}
         </div>
 
         <div className="st-group-section">
@@ -489,6 +591,11 @@ export default function StatTrendsView({
               />
             </label>
           </div>
+          {startInverted && (
+            <p className="st-error-text" role="alert">
+              Start Min ({statFilters.startMin}) is greater than Start Max ({statFilters.startMax}).
+            </p>
+          )}
         </div>
 
         {table.days.length > 0 && (
@@ -508,32 +615,39 @@ export default function StatTrendsView({
               </select>
             </label>
             {statFilters.dayColumn && (
-              <div className="st-range-grid" style={{ marginTop: '0.5rem' }}>
-                <label className="st-range-field">
-                  <span>Min</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="any"
-                    className="st-input"
-                    value={statFilters.dayMin}
-                    onChange={(e) => onSetStatFilter({ dayMin: e.target.value })}
-                    placeholder="Any"
-                  />
-                </label>
-                <label className="st-range-field">
-                  <span>Max</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="any"
-                    className="st-input"
-                    value={statFilters.dayMax}
-                    onChange={(e) => onSetStatFilter({ dayMax: e.target.value })}
-                    placeholder="Any"
-                  />
-                </label>
-              </div>
+              <>
+                <div className="st-range-grid" style={{ marginTop: '0.5rem' }}>
+                  <label className="st-range-field">
+                    <span>Min</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="any"
+                      className="st-input"
+                      value={statFilters.dayMin}
+                      onChange={(e) => onSetStatFilter({ dayMin: e.target.value })}
+                      placeholder="Any"
+                    />
+                  </label>
+                  <label className="st-range-field">
+                    <span>Max</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="any"
+                      className="st-input"
+                      value={statFilters.dayMax}
+                      onChange={(e) => onSetStatFilter({ dayMax: e.target.value })}
+                      placeholder="Any"
+                    />
+                  </label>
+                </div>
+                {dayInverted && (
+                  <p className="st-error-text" role="alert">
+                    Min ({statFilters.dayMin}) is greater than Max ({statFilters.dayMax}).
+                  </p>
+                )}
+              </>
             )}
           </div>
         )}

@@ -324,11 +324,15 @@ async function handleLookup(event: StonksEvent): Promise<APIGatewayProxyResult> 
   let daily = null;
   if (dailySeries) {
     const closeDate = schedule.mostRecentClose(now);
-    const cutoff = closeDate ? Math.floor(closeDate.getTime() / 1000) : period2;
+    const lastCompletedDayKey: string = closeDate
+      ? schedule.easternDayKey(closeDate)
+      : schedule.easternDayKey(now);
+    const isCrypto = symbol.endsWith("-USD");
     const completedCloses: number[] = [];
     const completedTs: number[] = [];
     for (let i = 0; i < dailySeries.closes.length; i += 1) {
-      if (dailySeries.timestamps[i] <= cutoff) {
+      const barDayKey: string = schedule.easternDayKey(new Date(dailySeries.timestamps[i] * 1000));
+      if (isCrypto || barDayKey <= lastCompletedDayKey) {
         completedCloses.push(dailySeries.closes[i]);
         completedTs.push(dailySeries.timestamps[i]);
       }

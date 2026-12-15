@@ -135,6 +135,57 @@ button {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Single-scroll native-app shell for Table & Stat Trends on portrait mobile + desktop */
+@media (min-height: 500px) {
+  .st-app--viewport-lock {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .st-app--viewport-lock .st-header,
+  .st-app--viewport-lock .st-tabs,
+  .st-app--viewport-lock .st-toolbar,
+  .st-app--viewport-lock .st-footer,
+  .st-app--viewport-lock .st-stats-footnote {
+    flex-shrink: 0;
+  }
+
+  .st-app--viewport-lock .st-main,
+  .st-app--viewport-lock .st-table-shell,
+  .st-app--viewport-lock .st-stats-page {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .st-app--viewport-lock .st-table-scroll,
+  .st-app--viewport-lock .st-table-scroll--stats {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .st-app--viewport-lock .st-stat-explain {
+    flex-shrink: 0;
+    max-height: 32dvh;
+    overflow-y: auto;
+  }
+}
+
+/* Mobile landscape: reclaim vertical space by unsticking header */
+@media (max-height: 480px) {
+  .st-header {
+    position: static;
+  }
+
+  .st-table-scroll,
+  .st-table-scroll--stats {
+    max-height: calc(100dvh - 48px);
+    min-height: 240px;
+  }
+}
+
 /* ==========================================================================
    Header & Marquee
    ========================================================================== */
@@ -477,6 +528,30 @@ button {
   border-bottom: 1px solid var(--st-line);
 }
 
+@media (min-width: 720px) {
+  .st-toolbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 8px 12px;
+  }
+
+  .st-toolbar .st-search-row {
+    flex: 1 1 240px;
+    min-width: 220px;
+  }
+
+  .st-toolbar .st-actions-row,
+  .st-toolbar .st-stat-chips-row {
+    flex: 0 1 auto;
+  }
+
+  .st-toolbar .st-active-filters {
+    flex: 1 0 100%;
+  }
+}
+
 .st-search-row {
   display: flex;
   align-items: center;
@@ -716,11 +791,11 @@ button {
   font-size: 12.5px;
 }
 
-/* Sticky column headers */
-.st-table thead th {
+/* Sticky column headers (scoped strictly to header row th.st-th so frozen SPY th is untouched) */
+.st-table thead th.st-th {
   position: sticky;
   top: 0;
-  z-index: 6;
+  z-index: 8;
   height: var(--st-thead-h);
   padding: 0;
   background: var(--st-surface);
@@ -732,14 +807,14 @@ button {
   vertical-align: middle;
 }
 
-.st-table thead th.st-cell--banded {
+.st-table thead th.st-th.st-cell--banded {
   background: #171d21;
 }
 
 .st-table thead th.st-th--symbol,
 .st-table thead th.st-th--stat-sticky {
   left: 0;
-  z-index: 9;
+  z-index: 11;
   min-width: var(--st-sym-col-w);
   box-shadow: 2px 0 6px rgba(0, 0, 0, 0.45);
 }
@@ -832,19 +907,20 @@ th[aria-sort="descending"] .st-th__arrow {
   background: var(--st-accent-dim);
 }
 
-/* Frozen SPY Benchmark Row pinned directly beneath thead */
-.st-benchmark-body tr th,
-.st-benchmark-body tr td {
+/* Frozen SPY Benchmark Row inside thead, pinned directly beneath header row across full scroll */
+.st-table thead tr.st-benchmark-row th,
+.st-table thead tr.st-benchmark-row td {
   position: sticky;
   top: var(--st-thead-h);
-  z-index: 5;
+  z-index: 7;
   background: #102424 !important;
   border-bottom: 1.5px solid rgba(45, 212, 191, 0.45);
+  font-weight: 600;
 }
 
-.st-benchmark-body tr th.st-cell--symbol {
+.st-table thead tr.st-benchmark-row th.st-cell--symbol {
   left: 0;
-  z-index: 8;
+  z-index: 10;
   box-shadow: inset 3px 0 0 var(--st-teal), 2px 0 6px rgba(0, 0, 0, 0.45);
 }
 
@@ -1367,9 +1443,19 @@ th[aria-sort="descending"] .st-th__arrow {
     border-bottom: 1px solid var(--st-line-strong);
     border-radius: 16px;
   }
-  .st-sheet__handle {
+  .st-sheet__drag-zone {
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.st-sheet__handle {
     display: none;
   }
+}
+
+.st-sheet__drag-zone {
+  touch-action: none;
+  flex-shrink: 0;
 }
 
 .st-sheet__handle {
@@ -1422,6 +1508,8 @@ th[aria-sort="descending"] .st-th__arrow {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-line-strong) transparent;
 }
 
 .st-sheet__footer {
@@ -1555,6 +1643,12 @@ th[aria-sort="descending"] .st-th__arrow {
 .st-inline-actions {
   display: flex;
   gap: 6px;
+  flex-shrink: 0;
+}
+
+.st-inline-actions .st-chip {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .st-chip-wrap {

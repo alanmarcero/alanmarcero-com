@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { BENCHMARK_SYMBOL } from '../domain/universe';
 import { formatCurrency } from '../domain/metrics';
 import { isColumnFilterActive } from '../domain/filterSort';
@@ -10,7 +11,7 @@ function FilterIcon() {
   );
 }
 
-function columnHasAnyFilter(colId, filters) {
+export function columnHasAnyFilter(colId, filters) {
   if (!filters) return false;
   if (isColumnFilterActive(filters.columns?.[colId])) return true;
   if (colId === 'ticker' && (filters.pinnedOnly || (filters.types?.length || 0) > 0)) return true;
@@ -21,29 +22,31 @@ function columnHasAnyFilter(colId, filters) {
   return false;
 }
 
-function TickerRow({
+const TickerRow = memo(function TickerRow({
   symbol,
   quote,
   columns,
   isPinned,
   isBenchmark,
+  isFrozenBenchmark = false,
   isEven,
   companyName,
   onSelectSymbol,
-  interactive = true,
 }) {
   const rowClasses = [
     'st-row',
     isEven ? 'st-row--even' : '',
     isPinned ? 'st-row--pinned' : '',
     isBenchmark ? 'st-row--benchmark' : '',
+    isFrozenBenchmark ? 'st-benchmark-row' : '',
   ].filter(Boolean).join(' ');
 
   return (
     <tr
       className={rowClasses}
-      onClick={interactive ? () => onSelectSymbol(symbol) : undefined}
+      onClick={() => onSelectSymbol(symbol)}
       title={companyName || symbol}
+      aria-label={isFrozenBenchmark ? `${symbol} benchmark row` : undefined}
     >
       {columns.map((col, idx) => {
         const isLeadingSymbol = col.id === 'ticker';
@@ -93,7 +96,7 @@ function TickerRow({
       })}
     </tr>
   );
-}
+});
 
 export default function TickerTable({
   pageLabel,
@@ -133,7 +136,7 @@ export default function TickerTable({
           </caption>
 
           <thead>
-            <tr>
+            <tr className="st-header-row">
               {columns.map((col, idx) => {
                 const isSorted = sort?.columnId === col.id;
                 const ariaSort = isSorted
@@ -186,22 +189,21 @@ export default function TickerTable({
                 );
               })}
             </tr>
-          </thead>
 
-          {benchmarkQuote && (
-            <tbody className="st-benchmark-body" aria-label="SPY benchmark row">
+            {benchmarkQuote && (
               <TickerRow
                 symbol={BENCHMARK_SYMBOL}
                 quote={benchmarkQuote}
                 columns={columns}
                 isPinned
                 isBenchmark
+                isFrozenBenchmark
                 isEven={false}
                 companyName={companyNames[BENCHMARK_SYMBOL] || benchmarkQuote.name}
                 onSelectSymbol={onSelectSymbol}
               />
-            </tbody>
-          )}
+            )}
+          </thead>
 
           <tbody>
             {symbols.length === 0 ? (

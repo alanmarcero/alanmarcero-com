@@ -1,30 +1,105 @@
 import BottomSheet from './BottomSheet';
-import { COLUMN_BY_ID } from '../domain/columns';
-import { isColumnFilterActive } from '../domain/filterSort';
+import {
+  COLUMN_BY_ID,
+  MOVING_AVERAGE_CHIP_IDS,
+  VS_SPY_CHIP_IDS,
+} from '../domain/columns';
+import { columnHasAnyFilter } from './TickerTable';
+
+const CAP_MODE_TO_FLOOR = { cap100: 100, cap250: 250, cap500: 500 };
+const PE_MODE_TO_BAND = { pe10to20: '10to20', pe10to30: '10to30', pe10plus: '10plus' };
 
 /**
  * Per-column filter sheet accessible from ANY of the 26 column headers (or from FiltersSheet).
- * Supports one-tap quick polarity/preset modes AND exact min/max numeric range (or text search).
+ * Unified with quick preset filters (cap floor, P/E band, symbol type/pins, MA tri-state, vs SPY)
+ * so preset chips and column headers stay 100% in sync.
  */
 export default function ColumnFilterSheet({
   columnId,
-  rule,
+  filters,
   sort,
   matchedCount,
   totalCount,
   onChangeRule,
-  onClearRule,
+  onClearColumnAll,
+  onToggleType,
+  onTogglePinnedOnly,
+  onSetCapFloor,
+  onSetPeBand,
+  onSetMaState,
+  onSetSpyState,
   onSortColumn,
   onClose,
 }) {
   const col = columnId ? COLUMN_BY_ID[columnId] : null;
   if (!col) return null;
 
-  const currentRule = rule || {};
-  const active = isColumnFilterActive(currentRule);
+  const currentRule = filters?.columns?.[col.id] || {};
+  const active = columnHasAnyFilter(col.id, filters);
   const isSorted = sort?.columnId === col.id;
 
+  const isMaCol = MOVING_AVERAGE_CHIP_IDS.includes(col.id);
+  const isSpyCol = VS_SPY_CHIP_IDS.includes(col.id);
+
+  const isModeSelected = (modeId) => {
+    if (col.id === 'ticker') {
+      if (modeId === 'pinned') return Boolean(filters?.pinnedOnly) || currentRule.mode === 'pinned';
+      if (modeId === 'etf') return (filters?.types || []).includes('etf') || currentRule.mode === 'etf';
+      if (modeId === 'asset') return (filters?.types || []).includes('asset') || currentRule.mode === 'asset';
+    }
+    if (col.id === 'marketCap' && modeId in CAP_MODE_TO_FLOOR) {
+      return filters?.capFloor === CAP_MODE_TO_FLOOR[modeId] || currentRule.mode === modeId;
+    }
+    if (col.id === 'forwardPE' && modeId in PE_MODE_TO_BAND) {
+      return filters?.peBand === PE_MODE_TO_BAND[modeId] || currentRule.mode === modeId;
+    }
+    if (isMaCol && (modeId === 'green' || modeId === 'red')) {
+      return filters?.maStates?.[col.id] === modeId || currentRule.mode === modeId;
+    }
+    if (isSpyCol && (modeId === 'aboveSpy' || modeId === 'belowSpy')) {
+      const want = modeId === 'aboveSpy' ? 'green' : 'red';
+      return filters?.spyStates?.[col.id] === want || currentRule.mode === modeId;
+    }
+    return currentRule.mode === modeId;
+  };
+
   const toggleQuickMode = (modeId) => {
+    if (col.id === 'ticker') {
+      if (modeId === 'pinned') { onTogglePinnedOnly?.(); return; }
+      if (modeId === 'etf' || modeId === 'asset') { onToggleType?.(modeId); return; }
+    }
+    if (col.id === 'marketCap' && modeId in CAP_MODE_TO_FLOOR) {
+      onSetCapFloor?.(CAP_MODE_TO_FLOOR[modeId]);
+      if (currentRule.mode) onChangeRule(col.id, (prev) => ({ ...prev, mode: undefined }));
+      return;
+    }
+    if (col.id === 'forwardPE' && modeId in PE_MODE_TO_BAND) {
+      onSetPeBand?.(PE_MODE_TO_BAND[modeId]);
+      if (currentRule.mode) onChangeRule(col.id, (prev) => ({ ...prev, mode: undefined }));
+      return;
+    }
+    if (isMaCol && (modeId === 'green' || modeId === 'red')) {
+      const next = filters?.maStates?.[col.id] === modeId ? null : modeId;
+      onSetMaState?.(col.id, next);
+      if (currentRule.mode === 'green' || currentRule.mode === 'red') {
+        onChangeRule(col.id, (prev) => ({ ...prev, mode: undefined }));
+      }
+      return;
+    }
+    if (isSpyCol && (modeId === 'aboveSpy' || modeId === 'belowSpy')) {
+      const want = modeId === 'aboveSpy' ? 'green' : 'red';
+      const next = filters?.spyStates?.[col.id] === want ? null : want;
+      onSetSpyState?.(col.id, next);
+      if (currentRule.mode === 'aboveSpy' || currentRule.mode === 'belowSpy') {
+        onChangeRule(col.id, (prev) => ({ ...prev, mode: undefined }));
+      }
+      return;
+    }
+
+    // Clear competing preset on marketCap/forwardPE if selecting a non-preset mode (e.g. $1T+ or <15)
+    if (col.id === 'marketCap' && filters?.capFloor) onSetCapFloor?.(filters.capFloor);
+    if (col.id === 'forwardPE' && filters?.peBand) onSetPeBand?.(filters.peBand);
+
     onChangeRule(col.id, (prev) => ({
       ...prev,
       mode: prev.mode === modeId ? undefined : modeId,
@@ -38,6 +113,10 @@ export default function ColumnFilterSheet({
     }));
   };
 
+  const minNum = currentRule.min !== '' && currentRule.min != null ? Number(currentRule.min) : null;
+  const maxNum = currentRule.max !== '' && currentRule.max != null ? Number(currentRule.max) : null;
+  const invertedRange = Number.isFinite(minNum) && Number.isFinite(maxNum) && minNum > maxNum;
+
   return (
     <BottomSheet
       open={Boolean(col)}
@@ -48,7 +127,7 @@ export default function ColumnFilterSheet({
         <button
           type="button"
           className="st-btn-ghost st-btn-ghost--danger"
-          onClick={() => onClearRule(col.id)}
+          onClick={() => onClearColumnAll(col.id)}
         >
           Clear
         </button>
@@ -73,7 +152,7 @@ export default function ColumnFilterSheet({
           <span className="st-field-label">Quick Filter</span>
           <div className="st-chip-wrap">
             {col.quickModes.map((m) => {
-              const selected = currentRule.mode === m.id;
+              const selected = isModeSelected(m.id);
               return (
                 <button
                   key={m.id}
@@ -137,6 +216,11 @@ export default function ColumnFilterSheet({
               />
             </label>
           </div>
+          {invertedRange && (
+            <p className="st-error-text" role="alert">
+              Min ({minNum}) is greater than Max ({maxNum}) — swap values to see matches.
+            </p>
+          )}
           {col.type === 'cap' && (
             <p className="st-field-hint">Values in billions of dollars (e.g. 100 = $100B, 1000 = $1T).</p>
           )}
