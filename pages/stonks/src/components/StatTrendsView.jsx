@@ -419,7 +419,7 @@ export default function StatTrendsView({
 
       <div
         ref={scrollRef}
-        className="st-table-scroll st-table-scroll--stats"
+        className={`st-table-scroll st-table-scroll--stats${visibleRows.length === 0 ? ' st-table-scroll--empty' : ''}`}
         role="region"
         aria-label="Stat trends history table"
         tabIndex={0}
@@ -446,20 +446,9 @@ export default function StatTrendsView({
             </tr>
           </thead>
 
-          <tbody>
-            {visibleRows.length === 0 ? (
-              <tr>
-                <td colSpan={table.days.length + (table.days.length > 0 ? 4 : 3)} className="st-empty-state">
-                  <div className="st-empty-box">
-                    <p className="st-empty-box__title">No stats match</p>
-                    <button type="button" className="st-btn-primary" onClick={onClearStatFilters}>
-                      Clear stat filters
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              visibleRows.map((row, idx) => {
+          {visibleRows.length > 0 && (
+            <tbody>
+              {visibleRows.map((row, idx) => {
                 const isSelected = row.id === expandedId;
                 const tTone = priceChangeTone(row.trendColorValue);
                 const nowTone = priceChangeTone(row.nowColorValue);
@@ -528,11 +517,23 @@ export default function StatTrendsView({
                     </td>
                   </tr>
                 );
-              })
-            )}
-          </tbody>
+              })}
+            </tbody>
+          )}
         </table>
       </div>
+
+      {visibleRows.length === 0 && (
+        <div className="st-empty-viewport">
+          <div className="st-empty-box">
+            <p className="st-empty-box__title">No stats match</p>
+            <p className="st-empty-box__sub">Adjust your category, trend, or value filters.</p>
+            <button type="button" className="st-btn-primary" onClick={onClearStatFilters}>
+              Clear stat filters
+            </button>
+          </div>
+        </div>
+      )}
 
       {expandedStat && (
         <aside className="st-stat-explain" aria-label={`Explanation for ${expandedStat.label}`}>
@@ -594,9 +595,11 @@ export default function StatTrendsView({
         </aside>
       )}
 
-      <p className="st-stats-footnote">
-        Tap any stat for details · tap any header to sort · scroll left for older sessions ({table.days.length} trading days logged).
-      </p>
+      {!expandedStat && (
+        <p className="st-stats-footnote">
+          Tap any stat for details · tap any header to sort · scroll left for older sessions ({table.days.length} trading days logged).
+        </p>
+      )}
 
       <BottomSheet
         open={filterSheetOpen}

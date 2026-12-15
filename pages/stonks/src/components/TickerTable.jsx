@@ -164,7 +164,7 @@ export default function TickerTable({
 
       <div
         ref={scrollerRef}
-        className="st-table-scroll"
+        className={`st-table-scroll${symbols.length === 0 ? ' st-table-scroll--empty' : ''}`}
         role="region"
         aria-labelledby="stonks-table-caption"
         tabIndex={0}
@@ -246,22 +246,9 @@ export default function TickerTable({
             )}
           </thead>
 
-          <tbody>
-            {symbols.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length} className="st-empty-state">
-                  <EmptyWatchlistState
-                    isLoading={isLoading}
-                    quotes={quotes}
-                    companyNames={companyNames}
-                    onSelectSymbol={onSelectSymbol}
-                    onClearAll={onClearAll}
-                    {...(emptyStateProps || {})}
-                  />
-                </td>
-              </tr>
-            ) : (
-              symbols.map((symbol, index) => (
+          {symbols.length > 0 && (
+            <tbody>
+              {symbols.map((symbol, index) => (
                 <TickerRow
                   key={symbol}
                   symbol={symbol}
@@ -274,11 +261,24 @@ export default function TickerTable({
                   companyName={companyNames[symbol] || quotes[symbol]?.name}
                   onSelectSymbol={onSelectSymbol}
                 />
-              ))
-            )}
-          </tbody>
+              ))}
+            </tbody>
+          )}
         </table>
       </div>
+
+      {symbols.length === 0 && (
+        <div className="st-empty-viewport">
+          <EmptyWatchlistState
+            isLoading={isLoading}
+            quotes={quotes}
+            companyNames={companyNames}
+            onSelectSymbol={onSelectSymbol}
+            onClearAll={onClearAll}
+            {...(emptyStateProps || {})}
+          />
+        </div>
+      )}
 
       {showScrollTop && (
         <button
