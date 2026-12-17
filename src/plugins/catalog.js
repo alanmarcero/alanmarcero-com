@@ -174,6 +174,11 @@ export const PLUGINS = [
     summary: 'Hardware-level Access Virus Classic Keyboard emulator executing unmodified OS 4.90 Build 061 firmware on emulated SAB 80C535-N and DSP56362 silicon, pre-loaded out of the box with all 1,024 factory Single and 128 Multi presets, 24 voices, 16-part multitimbral engine, Reverb, 18 pattern delays, 6-stage phaser, and 32-band vocoder.',
   },
   {
+    repo: 'OpenAM-VirusA',
+    name: 'OpenAM-VirusA',
+    summary: 'Hardware-level Access Virus A Keyboard emulator executing unmodified OS 2.80 (v280g) firmware on emulated SAB 80C535-N and DSP56303 silicon, pre-loaded out of the box with all 512 factory Single and 128 Multi presets plus the built-in Demo Song, 12 voices, 16-part multitimbral engine, LFO 3, Arpeggiator, Analog Boost, and Delay Color.',
+  },
+  {
     repo: 'OpenAM-DM12',
     name: 'OpenAM-DM12',
     summary: 'Clean-room 36-voice DeepMind 12-inspired analog polyphonic synthesizer with dual DCOs, 12/24 dB ZDF VCF, variable-curve ADSRs, 8-slot mod matrix, 32-step control sequencer, arpeggiator, 128 factory patches, and bit-exact .syx bank loading.',
