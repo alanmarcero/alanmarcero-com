@@ -23,7 +23,7 @@ describe('PluginsPage', () => {
 
     expect(screen.queryByText('Why does this exist?')).not.toBeInTheDocument();
 
-    expect(PLUGINS).toHaveLength(35);
+    expect(PLUGINS).toHaveLength(34);
 
     PLUGINS.forEach((plugin) => {
       expect(screen.getByRole('heading', { name: plugin.name })).toBeInTheDocument();

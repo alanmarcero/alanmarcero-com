@@ -146,12 +146,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-TX802',
     name: 'OpenAM-TX802',
-    summary: 'C++20 hardware-level Yamaha TX802 8-part, 16-voice, 6-operator FM emulator running XB224 firmware on an emulated HD63B03Y with YM3609/YM2604 synthesis, PCM54HP 16-bit DAC, and live FM scope. Bring your own TX802 XB224 ROM.',
-  },
-  {
-    repo: 'OpenAM-TX802-Classic',
-    name: 'OpenAM-TX802-Classic',
-    summary: 'C++17 multi-format (VST3, AU, LV2, Standalone) hardware-level Yamaha TX802 FM emulator running XB224 firmware on an emulated HD63B03Y with YM3609/YM2604 synthesis, PCM54HP DAC, and companion preset ROM. Bring your own TX802 XB224 ROM.',
+    summary: 'Hardware-level Yamaha TX802 8-part, 16-voice, 6-operator FM emulator running XB224 firmware on an emulated HD63B03Y with YM3609/YM2604 synthesis, PCM54HP 16-bit DAC, and live FM scope. Bring your own TX802 XB224 ROM.',
   },
   {
     repo: 'OpenAM-AN1x',
