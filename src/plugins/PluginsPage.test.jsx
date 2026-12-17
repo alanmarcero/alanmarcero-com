@@ -23,7 +23,7 @@ describe('PluginsPage', () => {
 
     expect(screen.queryByText('Why does this exist?')).not.toBeInTheDocument();
 
-    expect(PLUGINS).toHaveLength(33);
+    expect(PLUGINS).toHaveLength(34);
 
     PLUGINS.forEach((plugin) => {
       expect(screen.getByRole('heading', { name: plugin.name })).toBeInTheDocument();
@@ -58,6 +58,10 @@ describe('PluginsPage', () => {
     expect(screen.getByRole('img', { name: 'OpenAM-DM12 editor' })).toHaveAttribute(
       'src',
       'https://raw.githubusercontent.com/alanmarcero/OpenAM-DM12/main/docs/screenshots/preview.png',
+    );
+    expect(screen.getByRole('img', { name: 'OpenAM-VirusClassic editor' })).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/alanmarcero/OpenAM-VirusClassic/main/docs/screenshots/preview.png',
     );
     fireEvent.error(kicker);
     expect(screen.getByText('Screenshot unavailable')).toBeInTheDocument();
