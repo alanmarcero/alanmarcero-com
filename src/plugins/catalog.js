@@ -169,6 +169,11 @@ export const PLUGINS = [
     summary: 'Hardware-level Alesis QS6.1 64-voice emulator running Hitachi H8/510 firmware with SG/FX/Keyscan ASICs, custom HD44780 LCD, Silicon Hardware Inspector, and optional 16 MB Sound ROM support. Bring your own QS6.1 EPROM.',
   },
   {
+    repo: 'OpenAM-VirusClassic',
+    name: 'OpenAM-VirusClassic',
+    summary: 'Hardware-level Access Virus Classic Keyboard emulator executing unmodified OS 4.90 Build 061 firmware on emulated SAB 80C535-N and DSP56362 silicon, pre-loaded out of the box with all 1,024 factory Single and 128 Multi presets, 24 voices, 16-part multitimbral engine, Reverb, 18 pattern delays, 6-stage phaser, and 32-band vocoder.',
+  },
+  {
     repo: 'OpenAM-DM12',
     name: 'OpenAM-DM12',
     summary: 'Clean-room 36-voice DeepMind 12-inspired analog polyphonic synthesizer with dual DCOs, 12/24 dB ZDF VCF, variable-curve ADSRs, 8-slot mod matrix, 32-step control sequencer, arpeggiator, 128 factory patches, and bit-exact .syx bank loading.',
