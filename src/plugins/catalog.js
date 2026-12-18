@@ -141,7 +141,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-SX240',
     name: 'OpenAM-SX240',
-    summary: 'Hardware-level Kawai SX-240 emulator running dual 8031 microcontrollers in lockstep with 8x SSM2044 analog voices, ST-17 triple-phase BBD ensemble, and Stock/Tauntek OS switching. Bring your own SX-240 EPROMs.',
+    summary: 'Hardware-level Kawai SX-240 emulator with the 1984 front panel, running dual 8031 microcontrollers in lockstep with 8x SSM2044 analog voices, ST-17 triple-phase BBD ensemble, and Stock/Tauntek OS switching. Bring your own SX-240 EPROMs.',
   },
   {
     repo: 'OpenAM-TX802',
