@@ -164,6 +164,11 @@ export const PLUGINS = [
     summary: 'Hardware-level Roland JX-8P 6-voice analog emulator running dual HD6303R and 8031 v2.1 firmware ROMs in lockstep with IR3R05 filters, BBD stereo chorus, virtual M-16C cartridge, and docked PG-800 programmer. Bring your own JX-8P v2.1 EPROMs.',
   },
   {
+    repo: 'OpenAM-AlphaJuno2',
+    name: 'OpenAM-AlphaJuno2',
+    summary: 'Hardware-level 1985 Roland Alpha Juno-2 (JU-2) 6-voice hybrid polyphonic emulator with an integrated PG-300 programmer, MB87123 DCO, IR3R05 filters, dual MN3009 BBD stereo chorus, and virtual M-64C cartridge. Plays out of the box via a built-in standalone engine with 1,220 bundled factory and vintage tones; drop in your own 16 KB Alpha Juno-2 EPROM for cycle-timed Intel 8032 firmware emulation.',
+  },
+  {
     repo: 'OpenAM-QS61',
     name: 'OpenAM-QS61',
     summary: 'Hardware-level Alesis QS6.1 64-voice emulator running Hitachi H8/510 firmware with SG/FX/Keyscan ASICs, custom HD44780 LCD, Silicon Hardware Inspector, and optional 16 MB Sound ROM support. Bring your own QS6.1 EPROM.',
