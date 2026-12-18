@@ -149,6 +149,11 @@ export const PLUGINS = [
     summary: 'Hardware-level Yamaha TX802 8-part, 16-voice, 6-operator FM emulator running XB224 firmware on an emulated HD63B03Y with YM3609/YM2604 synthesis, PCM54HP 16-bit DAC, and live FM scope. Bring your own TX802 XB224 ROM.',
   },
   {
+    repo: 'OpenAM-TX81Z',
+    name: 'OpenAM-TX81Z',
+    summary: 'Hardware-level 1987 Yamaha TX81Z 8-voice, 8-part, 4-operator, 8-waveform FM emulator with an integrated DTronics DT-81Z programmer, DX11-inspired keybed deck, and YM2414 OPZ core. Plays out of the box via a built-in standalone engine with bundled factory and 128 converted 4-op DX7 banks; drop in your own 64 KB TX81Z v1.6 EPROM for genuine HD63B03XP firmware emulation.',
+  },
+  {
     repo: 'OpenAM-AN1x',
     name: 'OpenAM-AN1x',
     summary: 'Hardware-level Yamaha AN1x 10-voice virtual-analog emulator running v1.04 firmware on an emulated H8/3002 CPU with dual YSS236 VOP3 DSPs, YSS233 multi-effects, and ribbon controller. Bring your own AN1x v1.04 ROM.',
