@@ -19,8 +19,8 @@ describe('StocksApp', () => {
       .map((h) => h.textContent)
       .filter((t) => t !== 'Data and methodology' && t !== 'Year-over-year correlation');
     expect(titles).toHaveLength(INSTRUMENTS.length);
-    expect(titles[0]).toBe('AAPL — Apple');
-    expect(titles[1]).toBe('AMZN — Amazon');
+    expect(titles[0]).toBe('CHAT — Generative AI & Tech');
+    expect(titles[1]).toBe('DIA — Dow Jones');
     expect(titles[titles.length - 1]).toMatch(/^XLY/);
   });
 
