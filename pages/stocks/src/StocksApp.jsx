@@ -29,7 +29,7 @@ function StocksApp() {
         intro={(
           <>
             How far each 52-week high fell before it was beaten. Every daily close
-            Yahoo Finance holds for {INSTRUMENTS.length} stocks, funds and coins, each plotted as a
+            Yahoo Finance holds for {INSTRUMENTS.length} ETFs, each plotted as a
             loss from the highest close in the trailing 52 weeks, so the line sits on the top
             edge at a 52-week high and hangs below it during a drawdown.
           </>
@@ -74,10 +74,6 @@ function StocksApp() {
               A drawdown runs from a 52-week closing high to the next 52-week
               closing high, and its depth is the lowest close in between. The
               detection level filters by minimum drawdown depth.
-            </li>
-            <li>
-              Bitcoin and Ethereum trade around the clock, so their "close"
-              is the price at midnight UTC, every day of the week.
             </li>
             <li>
               SMH before 2011 is Merrill Lynch's Semiconductor HOLDRS, whose

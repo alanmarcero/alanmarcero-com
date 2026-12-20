@@ -4,10 +4,8 @@ import { INSTRUMENTS } from './data/instruments';
 describe('byLabel', () => {
   it('orders the page alphabetically, ignoring case', () => {
     expect(byLabel(INSTRUMENTS).map((i) => i.label)).toEqual([
-      'AAPL', 'AMZN', 'AVGO', 'Bitcoin', 'BRK-B', 'CHAT', 'DIA', 'Ethereum',
-      'GOOG', 'IVES', 'IWM', 'LLY', 'META', 'MSFT', 'NVDA', 'QQQ', 'Samsung',
-      'Saudi Aramco', 'SMH', 'SPCX', 'SPY', 'TSLA', 'TSM', 'WMT', 'XLB', 'XLE',
-      'XLF', 'XLK', 'XLP', 'XLRE', 'XLU', 'XLY',
+      'CHAT', 'DIA', 'IVES', 'IWM', 'QQQ', 'SMH', 'SPY',
+      'XLB', 'XLE', 'XLF', 'XLK', 'XLP', 'XLRE', 'XLU', 'XLY',
     ]);
   });
 
@@ -19,7 +17,7 @@ describe('byLabel', () => {
 });
 
 describe('naming', () => {
-  const bitcoin = INSTRUMENTS.find((i) => i.symbol === 'BTC-USD');
+  const bitcoin = { symbol: 'BTC-USD', label: 'Bitcoin', blurb: 'Bitcoin in US dollars' };
   const spy = INSTRUMENTS.find((i) => i.symbol === 'SPY');
 
   it('titles a coin by name and a fund by ticker', () => {
