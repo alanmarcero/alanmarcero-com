@@ -1,12 +1,10 @@
 import {
-  ALL_SOURCE_IDS,
   ALL_UNIVERSE_SYMBOLS,
-  DEFAULT_SOURCE_IDS,
-  SOURCE_BY_ID,
-  WATCHLIST_SOURCES,
-  listsContainingSymbol,
-  symbolsForSources,
-  toggleSymbolInList,
+  DEFAULT_HIGHLIGHTED_SYMBOLS,
+  MEGA_CAP_EQUITIES,
+  SECTOR_ETFS,
+  TOP_100B_ETFS,
+  WATCHLIST_SYMBOLS,
 } from './universe';
 import {
   MARKET_STATE,
@@ -47,39 +45,23 @@ import {
 } from './filterSort';
 
 describe('universe', () => {
-  it('exposes all 30 bundled sources across ETFs, Sectors, and Themes', () => {
-    expect(WATCHLIST_SOURCES).toHaveLength(30);
-    expect(ALL_SOURCE_IDS).toHaveLength(30);
-    expect(DEFAULT_SOURCE_IDS).toEqual(['alwaysIn', 'marketETFs']);
-    expect(ALL_UNIVERSE_SYMBOLS.length).toBeGreaterThan(350);
-    expect(ALL_UNIVERSE_SYMBOLS).toContain('SPY');
-    expect(ALL_UNIVERSE_SYMBOLS).toContain('^GSPC');
-    expect(ALL_UNIVERSE_SYMBOLS).toContain('BTC-USD');
-    expect(SOURCE_BY_ID.crushedBigNames).toBeUndefined();
-    expect(SOURCE_BY_ID.dow.name).toBe('Dow');
-    expect(SOURCE_BY_ID.dow.symbols).toHaveLength(31);
-    expect(SOURCE_BY_ID.dow.symbols).toContain('DIA');
-    expect(SOURCE_BY_ID.dow.symbols).toContain('GOOGL');
-    expect(SOURCE_BY_ID.dow.symbols).not.toContain('VZ');
-    expect(SOURCE_BY_ID.degen.name).toBe('Degen Dow');
-    expect(SOURCE_BY_ID.degen.symbols).toHaveLength(30);
-    expect(SOURCE_BY_ID.degen.symbols).toContain('GME');
-    expect(SOURCE_BY_ID.degen.symbols).toContain('VST');
-    expect(SOURCE_BY_ID.degen.symbols).not.toContain('MEME');
-  });
-
-  it('supports adding and removing symbols via list membership overlay', () => {
-    let membership = { added: {}, removed: {} };
-    expect(listsContainingSymbol('SPY', membership)).toContain('alwaysIn');
-
-    // Remove bundled symbol
-    membership = toggleSymbolInList(membership, 'SPY', 'alwaysIn');
-    expect(listsContainingSymbol('SPY', membership)).not.toContain('alwaysIn');
-
-    // Add custom symbol
-    membership = toggleSymbolInList(membership, 'RKLB', 'space');
-    expect(listsContainingSymbol('RKLB', membership)).toContain('space');
-    expect(symbolsForSources(['space'], membership)).toContain('RKLB');
+  it('exposes the flat $100B+ ETF watchlist and keeps Stat Trends background symbols in fetch universe', () => {
+    expect(TOP_100B_ETFS).toHaveLength(30);
+    expect(new Set(TOP_100B_ETFS).size).toBe(30);
+    expect(WATCHLIST_SYMBOLS).toEqual(TOP_100B_ETFS);
+    expect(TOP_100B_ETFS).toContain('SPY');
+    expect(TOP_100B_ETFS).toContain('VOO');
+    expect(TOP_100B_ETFS).toContain('VT');
+    expect(TOP_100B_ETFS).not.toContain('VYM');
+    expect(TOP_100B_ETFS).not.toContain('NVDA');
+    expect(DEFAULT_HIGHLIGHTED_SYMBOLS).toEqual(['SPY', 'XLK']);
+    expect(ALL_UNIVERSE_SYMBOLS).toEqual(expect.arrayContaining([
+      ...TOP_100B_ETFS,
+      ...SECTOR_ETFS,
+      ...MEGA_CAP_EQUITIES,
+      '^GSPC',
+      'BTC-USD',
+    ]));
   });
 });
 
@@ -224,7 +206,7 @@ describe('metrics math', () => {
   });
 });
 
-describe('sorting & filtering across all 27 columns and Stat Trends', () => {
+describe('sorting & filtering across all 25 columns and Stat Trends', () => {
   const quotes = {
     SPY: {
       symbol: 'SPY', name: 'SPDR S&P 500', price: 500, previousClose: 495, change: 5, changePercent: 1.01,
@@ -275,7 +257,10 @@ describe('sorting & filtering across all 27 columns and Stat Trends', () => {
   });
 
   it('sorts every single column in both directions with nulls always last', () => {
-    expect(ALL_COLUMNS).toHaveLength(27);
+    expect(ALL_COLUMNS).toHaveLength(25);
+    expect(COLUMN_BY_ID.highDays.label).toBe('High-D');
+    expect(COLUMN_BY_ID.marketCap).toBeUndefined();
+    expect(COLUMN_BY_ID.forwardPE).toBeUndefined();
     for (const col of ALL_COLUMNS) {
       const desc = sortSymbols(['SPY', 'NVDA', 'T'], quotes, { columnId: col.id, direction: 'desc' });
       const asc = sortSymbols(['SPY', 'NVDA', 'T'], quotes, { columnId: col.id, direction: 'asc' });
@@ -293,15 +278,10 @@ describe('sorting & filtering across all 27 columns and Stat Trends', () => {
         expect(desc[0]).toBe('NVDA');
         expect(asc[0]).toBe('SPY');
       }
-      if (col.id === 'marketCap') {
-        // SPY is ETF (null cap) so SPY MUST be last in BOTH desc and asc
-        expect(desc[2]).toBe('SPY');
-        expect(asc[2]).toBe('SPY');
-      }
     }
   });
 
-  it('supports per-column filtering on every single one of the 27 columns', () => {
+  it('supports per-column filtering on every single one of the 25 columns', () => {
     const base = {
       symbols: ['SPY', 'NVDA', 'T'],
       quotes,
@@ -326,14 +306,6 @@ describe('sorting & filtering across all 27 columns and Stat Trends', () => {
         filters.columns[col.id] = { mode: 'atHigh' };
         const res = filterAndSortSymbols({ ...base, filters });
         expect(res).toEqual(['NVDA']);
-      } else if (col.type === 'cap') {
-        filters.columns[col.id] = { min: '1000' }; // $1T+
-        const res = filterAndSortSymbols({ ...base, filters });
-        expect(res).toEqual(['NVDA']);
-      } else if (col.type === 'ratio') {
-        filters.columns[col.id] = { min: '10', max: '20' };
-        const res = filterAndSortSymbols({ ...base, filters });
-        expect(res).toEqual(['T']);
       } else if (col.type === 'rsi') {
         filters.columns[col.id] = { mode: 'oversold' };
         const res = filterAndSortSymbols({ ...base, filters });
@@ -357,8 +329,8 @@ describe('sorting & filtering across all 27 columns and Stat Trends', () => {
     bearFilter.columns.high = { mode: 'bear' };
     expect(filterAndSortSymbols({ ...base, filters: bearFilter })).toEqual(['T']);
 
-    // Verify COLUMN_BY_ID covers all 27 columns
-    expect(Object.keys(COLUMN_BY_ID)).toHaveLength(27);
+    // Verify COLUMN_BY_ID covers all 25 columns
+    expect(Object.keys(COLUMN_BY_ID)).toHaveLength(25);
   });
 
   it('sorts and filters Stat Trends rows by stat, trend, category, and day values', () => {

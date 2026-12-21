@@ -7,13 +7,7 @@ import {
   PERFORMANCE_COLUMNS,
 } from '../domain/columns';
 import {
-  SOURCE_GROUPS,
-  listsContainingSymbol,
-} from '../domain/universe';
-import {
   formatCurrency,
-  formatForwardPE,
-  formatMarketCap,
   formatSignedPercent,
   priceChangeTone,
 } from '../domain/metrics';
@@ -54,25 +48,16 @@ export default function TickerDetailSheet({
   benchmarkQuote,
   companyName,
   isPinned,
-  membership,
   onTogglePin,
   onShowOnly,
-  onToggleList,
-  onLookupSymbol,
   onSelectSymbol,
   onFilterMetric,
   onClose,
 }) {
   const [copied, setCopied] = useState(false);
-  const [listsExpanded, setListsExpanded] = useState(false);
-  const [lookupMsg, setLookupMsg] = useState(null);
-  const [busySource, setBusySource] = useState(null);
 
   useEffect(() => {
     setCopied(false);
-    setListsExpanded(false);
-    setLookupMsg(null);
-    setBusySource(null);
   }, [symbol]);
 
   const currentIndex = symbol ? orderedSymbols.indexOf(symbol) : -1;
@@ -103,7 +88,6 @@ export default function TickerDetailSheet({
 
   if (!symbol) return null;
 
-  const memberLists = new Set(listsContainingSymbol(symbol, membership));
   const chgTone = quote ? priceChangeTone(quote.change) : 'neutral';
   const yahooUrl = `https://finance.yahoo.com/quote/${encodeURIComponent(symbol)}`;
   const range52w = compute52WeekRange(quote);
@@ -122,28 +106,12 @@ export default function TickerDetailSheet({
     }
   };
 
-  const handleListToggle = async (sourceId) => {
-    const isCurrentlyIn = memberLists.has(sourceId);
-    if (!isCurrentlyIn && !quote) {
-      setBusySource(sourceId);
-      setLookupMsg(null);
-      const res = await onLookupSymbol(symbol);
-      setBusySource(null);
-      if (!res?.ok) {
-        setLookupMsg(res?.error || `${symbol} isn't a valid symbol`);
-        return;
-      }
-      setListsExpanded(true);
-    }
-    onToggleList(symbol, sourceId);
-  };
-
   return (
     <BottomSheet
       open={Boolean(symbol)}
       onClose={onClose}
       title={symbol}
-      subtitle={companyName || quote?.name || (quote ? (quote.isETF ? 'ETF' : 'Equity') : 'Custom ticker lookup')}
+      subtitle={companyName || quote?.name || (quote?.isETF ? 'ETF' : '')}
       footer={hasStepper ? (
         <div className="st-sheet-footer-row">
           <button
@@ -183,9 +151,7 @@ export default function TickerDetailSheet({
               )}
             </div>
             <div className="st-detail-hero__meta">
-              <span>Mkt Cap <strong>{formatMarketCap(quote.marketCap)}</strong></span>
-              <span>Fwd P/E <strong>{formatForwardPE(quote.forwardPE)}</strong></span>
-              <span>{quote.isETF ? 'ETF / Fund' : 'Equity'}</span>
+              <span>{quote.isETF ? 'ETF' : 'Index / Crypto'}</span>
               {maScore && (
                 <span className={`st-detail-ma-pill st-tone--${maTone}`}>
                   {maScore.green}/{maScore.total} MAs green
@@ -299,66 +265,9 @@ export default function TickerDetailSheet({
         </>
       ) : (
         <div className="st-detail-lookup">
-          <p>
-            <strong>{symbol}</strong> is not loaded yet. Pick a list below to validate via live Yahoo Finance quote and add it to your watchlist.
-          </p>
-          {lookupMsg && <p className="st-error-text">{lookupMsg}</p>}
+          <p><strong>{symbol}</strong> quote data is currently unavailable.</p>
         </div>
       )}
-
-      <div className="st-group-section">
-        <div className="st-group-section__head">
-          <h3>Lists ({memberLists.size})</h3>
-          <button
-            type="button"
-            className="st-btn-ghost"
-            onClick={() => setListsExpanded((v) => !v)}
-          >
-            {listsExpanded || !quote ? 'Hide lists' : 'Edit lists'}
-          </button>
-        </div>
-
-        {(listsExpanded || !quote) ? (
-          <div className="st-lists-editor">
-            {SOURCE_GROUPS.map((group) => (
-              <div key={group.label} className="st-lists-editor__group">
-                <span className="st-field-label">{group.label}</span>
-                <div className="st-chip-wrap">
-                  {group.sources.map((src) => {
-                    const checked = memberLists.has(src.id);
-                    const isBusy = busySource === src.id;
-                    return (
-                      <button
-                        key={src.id}
-                        type="button"
-                        className={`st-chip st-chip--sm${checked ? ' st-chip--on' : ''}`}
-                        aria-pressed={checked}
-                        disabled={Boolean(busySource)}
-                        onClick={() => handleListToggle(src.id)}
-                      >
-                        {checked ? '✓ ' : '+ '}
-                        {isBusy ? 'Checking…' : src.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="st-chip-wrap">
-            {memberLists.size === 0 ? (
-              <span className="st-hint-inline">Not in any active list</span>
-            ) : (
-              [...memberLists].map((id) => (
-                <span key={id} className="st-chip st-chip--sm st-chip--readonly">
-                  {SOURCE_GROUPS.flatMap((g) => g.sources).find((s) => s.id === id)?.name || id}
-                </span>
-              ))
-            )}
-          </div>
-        )}
-      </div>
     </BottomSheet>
   );
 }

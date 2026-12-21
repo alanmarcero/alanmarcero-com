@@ -1,21 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  ALL_SOURCE_IDS,
-  DEFAULT_HIGHLIGHTED_SYMBOLS,
-  DEFAULT_SOURCE_IDS,
-  SOURCE_BY_ID,
-  toggleSymbolInList,
-} from './domain/universe';
+import { DEFAULT_HIGHLIGHTED_SYMBOLS } from './domain/universe';
 import { COLUMN_BY_ID, MOVING_AVERAGE_CHIP_IDS, PAGE_BY_ID } from './domain/columns';
 import { createEmptyFilters, createEmptyStatFilters } from './domain/filterSort';
 
 const UI_STATE_KEY = 'stonks-ui-state-v1';
-const MEMBERSHIP_KEY = 'stonks-list-membership-v1';
 
 function defaultUIState() {
   return {
     page: 'performance',
-    activeSources: [...DEFAULT_SOURCE_IDS],
     sorts: {
       performance: { columnId: 'percent', direction: 'desc' },
       movingAverages: { columnId: 'sma20w', direction: 'desc' },
@@ -32,7 +24,7 @@ function defaultUIState() {
 function parseUrlOverrides(fallback) {
   if (typeof window === 'undefined' || !window.location?.search) return null;
   const params = new URLSearchParams(window.location.search);
-  const hasAny = ['p', 'v', 's', 'sort', 'q', 'f'].some((k) => params.has(k));
+  const hasAny = ['p', 'v', 'sort', 'q', 'f'].some((k) => params.has(k));
   if (!hasAny) return null;
 
   const patch = {};
@@ -41,18 +33,6 @@ function parseUrlOverrides(fallback) {
 
   const v = params.get('v');
   if (v === 'cards' || v === 'table') patch.viewMode = v;
-
-  const s = params.get('s');
-  if (s !== null) {
-    if (s === 'ALL') {
-      patch.activeSources = [...ALL_SOURCE_IDS];
-    } else if (s === '') {
-      patch.activeSources = [];
-    } else {
-      const ids = s.split(',').filter((id) => Boolean(SOURCE_BY_ID[id]));
-      if (ids.length > 0) patch.activeSources = [...new Set(ids)];
-    }
-  }
 
   const sortParam = params.get('sort');
   if (sortParam) {
@@ -73,7 +53,7 @@ function parseUrlOverrides(fallback) {
       if (parsed && typeof parsed === 'object') {
         patch.filters = {
           ...createEmptyFilters(),
-          ...parsed,
+          pinnedOnly: Boolean(parsed.pinnedOnly),
           maStates: parsed.maStates || {},
           spyStates: parsed.spyStates || {},
           columns: parsed.columns || {},
@@ -102,13 +82,9 @@ function loadUIState() {
     const raw = window.localStorage.getItem(UI_STATE_KEY);
     if (raw) {
       const saved = JSON.parse(raw);
-      const validSources = Array.isArray(saved.activeSources)
-        ? saved.activeSources.filter((id) => Boolean(SOURCE_BY_ID[id]))
-        : fallback.activeSources;
       state = {
         ...fallback,
         page: PAGE_BY_ID[saved.page] ? saved.page : fallback.page,
-        activeSources: validSources,
         sorts: {
           performance: saved.sorts?.performance?.columnId && COLUMN_BY_ID[saved.sorts.performance.columnId]
             ? saved.sorts.performance
@@ -120,7 +96,7 @@ function loadUIState() {
         },
         filters: {
           ...createEmptyFilters(),
-          ...(saved.filters || {}),
+          pinnedOnly: Boolean(saved.filters?.pinnedOnly),
           maStates: saved.filters?.maStates || {},
           spyStates: saved.filters?.spyStates || {},
           columns: saved.filters?.columns || {},
@@ -144,7 +120,6 @@ function loadUIState() {
       ...state,
       ...(urlPatch.page ? { page: urlPatch.page } : {}),
       ...(urlPatch.viewMode ? { viewMode: urlPatch.viewMode } : {}),
-      ...(urlPatch.activeSources ? { activeSources: urlPatch.activeSources } : {}),
       ...(urlPatch.filters ? { filters: urlPatch.filters } : {}),
       ...(urlPatch.sortOverride
         ? {
@@ -159,25 +134,9 @@ function loadUIState() {
   return state;
 }
 
-function loadMembership() {
-  try {
-    const raw = window.localStorage.getItem(MEMBERSHIP_KEY);
-    if (!raw) return { added: {}, removed: {} };
-    const parsed = JSON.parse(raw);
-    return {
-      added: parsed?.added || {},
-      removed: parsed?.removed || {},
-    };
-  } catch {
-    return { added: {}, removed: {} };
-  }
-}
-
 export function useStonksState() {
   const [ui, setUi] = useState(loadUIState);
-  const [membership, setMembership] = useState(loadMembership);
   const [searchText, setSearchText] = useState(loadInitialSearchText);
-  const [preSoloSources, setPreSoloSources] = useState(null);
 
   useEffect(() => {
     try {
@@ -186,14 +145,6 @@ export function useStonksState() {
       // ignore storage failure
     }
   }, [ui]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(MEMBERSHIP_KEY, JSON.stringify(membership));
-    } catch {
-      // ignore storage failure
-    }
-  }, [membership]);
 
   const pinnedSymbols = useMemo(() => {
     const removed = new Set(ui.pinsRemoved);
@@ -243,107 +194,7 @@ export function useStonksState() {
     }));
   }, []);
 
-  // Sources
-  const toggleSource = useCallback((sourceId) => {
-    setPreSoloSources(null);
-    setUi((prev) => {
-      const exists = prev.activeSources.includes(sourceId);
-      return {
-        ...prev,
-        activeSources: exists
-          ? prev.activeSources.filter((id) => id !== sourceId)
-          : [...prev.activeSources, sourceId],
-      };
-    });
-  }, []);
-
-  const soloSource = useCallback((sourceId) => {
-    setUi((prev) => {
-      if (prev.activeSources.length === 1 && prev.activeSources[0] === sourceId && preSoloSources) {
-        const restored = preSoloSources;
-        setPreSoloSources(null);
-        return { ...prev, activeSources: restored };
-      }
-      setPreSoloSources(prev.activeSources);
-      return { ...prev, activeSources: [sourceId] };
-    });
-  }, [preSoloSources]);
-
-  const enableSource = useCallback((sourceId) => {
-    if (!SOURCE_BY_ID[sourceId]) return;
-    setPreSoloSources(null);
-    setUi((prev) => (
-      prev.activeSources.includes(sourceId)
-        ? prev
-        : { ...prev, activeSources: [...prev.activeSources, sourceId] }
-    ));
-  }, []);
-
-  const restorePreSoloSources = useCallback(() => {
-    if (!preSoloSources) return;
-    const restored = preSoloSources;
-    setPreSoloSources(null);
-    setUi((prev) => ({ ...prev, activeSources: restored }));
-  }, [preSoloSources]);
-
-  const toggleSourceGroup = useCallback((groupIds) => {
-    setPreSoloSources(null);
-    setUi((prev) => {
-      const current = new Set(prev.activeSources);
-      const allOn = groupIds.every((id) => current.has(id));
-      if (allOn) {
-        for (const id of groupIds) current.delete(id);
-      } else {
-        for (const id of groupIds) current.add(id);
-      }
-      return { ...prev, activeSources: [...current] };
-    });
-  }, []);
-
-  const selectAllSources = useCallback(() => {
-    setPreSoloSources(null);
-    setUi((prev) => ({ ...prev, activeSources: [...ALL_SOURCE_IDS] }));
-  }, []);
-
-  const clearAllSources = useCallback(() => {
-    setPreSoloSources(null);
-    setUi((prev) => ({ ...prev, activeSources: [] }));
-  }, []);
-
-  const resetDefaultSources = useCallback(() => {
-    setPreSoloSources(null);
-    setUi((prev) => ({ ...prev, activeSources: [...DEFAULT_SOURCE_IDS] }));
-  }, []);
-
   // Preset Filters
-  const toggleTypeFilter = useCallback((type) => {
-    setUi((prev) => {
-      const types = prev.filters.types || [];
-      const next = types.includes(type) ? types.filter((t) => t !== type) : [...types, type];
-      return { ...prev, filters: { ...prev.filters, types: next } };
-    });
-  }, []);
-
-  const setCapFloor = useCallback((billions) => {
-    setUi((prev) => ({
-      ...prev,
-      filters: {
-        ...prev.filters,
-        capFloor: prev.filters.capFloor === billions ? null : billions,
-      },
-    }));
-  }, []);
-
-  const setPeBand = useCallback((band) => {
-    setUi((prev) => ({
-      ...prev,
-      filters: {
-        ...prev.filters,
-        peBand: prev.filters.peBand === band ? null : band,
-      },
-    }));
-  }, []);
-
   const togglePinnedOnly = useCallback(() => {
     setUi((prev) => ({
       ...prev,
@@ -390,7 +241,7 @@ export function useStonksState() {
     });
   }, []);
 
-  // Per-column filters (works for ALL 26 columns)
+  // Per-column filters (works for ALL 25 columns)
   const setColumnFilter = useCallback((columnId, updater) => {
     setUi((prev) => {
       const curRule = prev.filters.columns?.[columnId] || {};
@@ -421,11 +272,6 @@ export function useStonksState() {
       const nextFilters = { ...prev.filters, columns: nextCols };
       if (columnId === 'ticker') {
         nextFilters.pinnedOnly = false;
-        nextFilters.types = [];
-      } else if (columnId === 'marketCap') {
-        nextFilters.capFloor = null;
-      } else if (columnId === 'forwardPE') {
-        nextFilters.peBand = null;
       }
       if (prev.filters.maStates?.[columnId]) {
         const maStates = { ...prev.filters.maStates };
@@ -444,12 +290,6 @@ export function useStonksState() {
   const removeActiveChip = useCallback((chip) => {
     if (chip.kind === 'pinnedOnly') {
       togglePinnedOnly();
-    } else if (chip.kind === 'type') {
-      toggleTypeFilter(chip.value);
-    } else if (chip.kind === 'capFloor') {
-      setUi((prev) => ({ ...prev, filters: { ...prev.filters, capFloor: null } }));
-    } else if (chip.kind === 'peBand') {
-      setUi((prev) => ({ ...prev, filters: { ...prev.filters, peBand: null } }));
     } else if (chip.kind === 'ma') {
       setUi((prev) => {
         const maStates = { ...(prev.filters.maStates || {}) };
@@ -465,7 +305,7 @@ export function useStonksState() {
     } else if (chip.kind === 'column') {
       clearColumnFilter(chip.columnId);
     }
-  }, [clearColumnFilter, togglePinnedOnly, toggleTypeFilter]);
+  }, [clearColumnFilter, togglePinnedOnly]);
 
   const clearAllFilters = useCallback(() => {
     setUi((prev) => ({ ...prev, filters: createEmptyFilters() }));
@@ -476,8 +316,8 @@ export function useStonksState() {
     let next = empty;
     if (screenId === 'pinned') {
       next = { ...empty, pinnedOnly: true };
-    } else if (screenId === 'largeCapLeaders') {
-      next = { ...empty, capFloor: 100, spyStates: { ytd: 'green' }, maStates: { sma200: 'green' } };
+    } else if (screenId === 'leaders') {
+      next = { ...empty, spyStates: { ytd: 'green' }, maStates: { sma200: 'green' } };
     } else if (screenId === 'allMaGreen') {
       const maStates = {};
       for (const id of MOVING_AVERAGE_CHIP_IDS) maStates[id] = 'green';
@@ -524,13 +364,7 @@ export function useStonksState() {
     });
   }, []);
 
-  // List membership overlay
-  const toggleListMembership = useCallback((symbol, sourceId) => {
-    setMembership((prev) => toggleSymbolInList(prev, symbol, sourceId));
-  }, []);
-
   const resetView = useCallback(() => {
-    setPreSoloSources(null);
     setSearchText('');
     setUi(defaultUIState());
   }, []);
@@ -542,16 +376,6 @@ export function useStonksState() {
     const params = new URLSearchParams();
     if (ui.page !== 'performance') params.set('p', ui.page);
     if (ui.viewMode !== 'table') params.set('v', ui.viewMode);
-
-    const isDefaultSources = ui.activeSources.length === DEFAULT_SOURCE_IDS.length
-      && DEFAULT_SOURCE_IDS.every((id) => ui.activeSources.includes(id));
-    if (!isDefaultSources) {
-      if (ui.activeSources.length === ALL_SOURCE_IDS.length) {
-        params.set('s', 'ALL');
-      } else {
-        params.set('s', ui.activeSources.join(','));
-      }
-    }
 
     const activeSort = ui.sorts[ui.page];
     if (activeSort?.columnId) {
@@ -565,9 +389,6 @@ export function useStonksState() {
 
     const compactFilters = {};
     if (ui.filters.pinnedOnly) compactFilters.pinnedOnly = true;
-    if (ui.filters.types?.length) compactFilters.types = ui.filters.types;
-    if (ui.filters.capFloor) compactFilters.capFloor = ui.filters.capFloor;
-    if (ui.filters.peBand) compactFilters.peBand = ui.filters.peBand;
     if (Object.keys(ui.filters.maStates || {}).length) compactFilters.maStates = ui.filters.maStates;
     if (Object.keys(ui.filters.spyStates || {}).length) compactFilters.spyStates = ui.filters.spyStates;
     if (Object.keys(ui.filters.columns || {}).length) compactFilters.columns = ui.filters.columns;
@@ -577,37 +398,20 @@ export function useStonksState() {
     return qs ? `${base}?${qs}` : base;
   }, [ui, searchText]);
 
-  const customAddedSymbols = useMemo(() => Object.keys(membership.added || {}), [membership.added]);
-
   return {
     page: ui.page,
-    activeSources: ui.activeSources,
-    preSoloCount: preSoloSources ? preSoloSources.length : 0,
     sorts: ui.sorts,
     filters: ui.filters,
     statFilters: ui.statFilters,
     viewMode: ui.viewMode,
     pinnedSymbols,
     pinnedSet,
-    membership,
-    customAddedSymbols,
     searchText,
     setSearchText,
     setPage,
     setViewMode,
     selectSort,
     clearStatSort,
-    toggleSource,
-    enableSource,
-    soloSource,
-    restorePreSoloSources,
-    toggleSourceGroup,
-    selectAllSources,
-    clearAllSources,
-    resetDefaultSources,
-    toggleTypeFilter,
-    setCapFloor,
-    setPeBand,
     togglePinnedOnly,
     cycleTriState,
     setMaState,
@@ -622,7 +426,6 @@ export function useStonksState() {
     setStatFilter,
     clearStatFilters,
     togglePin,
-    toggleListMembership,
     resetView,
     buildShareUrl,
   };

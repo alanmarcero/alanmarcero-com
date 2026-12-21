@@ -1,50 +1,35 @@
 import { COLUMN_BY_ID } from '../domain/columns';
-import { SOURCE_BY_ID } from '../domain/universe';
-import { parseSearchTerms } from '../domain/filterSort';
 
 export default function Toolbar({
   searchText,
   onSearchChange,
   searchInputRef,
-  activeSources = [],
-  activeSourceCount,
   activeFilterChips,
   sort,
   viewMode,
   shownCount,
-  totalSourceCount,
-  knownQuotes,
-  onOpenSources,
+  totalCount,
   onOpenFilters,
   onOpenSort,
   onToggleViewMode,
   onRemoveChip,
   onClearAllFilters,
-  onOpenQuickAdd,
   onSearchSubmit,
 }) {
   const sortCol = COLUMN_BY_ID[sort?.columnId] || COLUMN_BY_ID.percent;
-  const parsedTerms = parseSearchTerms(searchText);
-  const singleSearchSymbol = parsedTerms.length === 1 ? parsedTerms[0].text : '';
-  const isKnownSymbol = Boolean(singleSearchSymbol && knownQuotes?.[singleSearchSymbol]);
-
-  const soloSourceName = activeSources.length === 1 ? SOURCE_BY_ID[activeSources[0]]?.name : null;
-  const activeSourceTitles = activeSources
-    .map((id) => SOURCE_BY_ID[id]?.name)
-    .filter(Boolean)
-    .join(', ');
 
   const handleSearchKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      onSearchSubmit?.(singleSearchSymbol);
-    } else if (e.key === 'Escape') {
+      onSearchSubmit?.();
+    }
+    if (e.key === 'Escape') {
       e.preventDefault();
       if (searchText) {
         onSearchChange('');
-      } else {
-        e.currentTarget.blur();
+        return;
       }
+      e.currentTarget.blur();
     }
   };
 
@@ -60,8 +45,8 @@ export default function Toolbar({
             value={searchText}
             onChange={(e) => onSearchChange(e.target.value)}
             onKeyDown={handleSearchKeyDown}
-            placeholder="Search symbol or name (t, = exact)"
-            aria-label="Search symbols or company names"
+            placeholder="Search $100B+ ETFs (spy, = exact)"
+            aria-label="Search ETFs"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -77,40 +62,14 @@ export default function Toolbar({
             </button>
           )}
         </div>
-
-        {singleSearchSymbol && (
-          <button
-            type="button"
-            className="st-pill-btn st-pill-btn--accent"
-            onClick={() => onOpenQuickAdd(singleSearchSymbol)}
-            title={isKnownSymbol
-              ? `Inspect ${singleSearchSymbol} details and lists`
-              : `Look up ${singleSearchSymbol} live and add to a list`}
-          >
-            {isKnownSymbol ? `${singleSearchSymbol} ↗` : `+ ${singleSearchSymbol}`}
-          </button>
-        )}
       </div>
 
       <div className="st-actions-row">
         <button
           type="button"
-          className={`st-pill-btn${activeSourceCount > 0 ? ' st-pill-btn--lit' : ''}`}
-          onClick={onOpenSources}
-          aria-label={soloSourceName
-            ? `Sources: ${soloSourceName} (1 active)`
-            : `Sources (${activeSourceCount} active)`}
-          title={activeSourceTitles ? `Active sources: ${activeSourceTitles}` : 'Choose watchlist sources (S)'}
-        >
-          <span className="st-pill-btn__source-label">{soloSourceName || 'Sources'}</span>
-          <span className="st-badge">{activeSourceCount}</span>
-        </button>
-
-        <button
-          type="button"
           className={`st-pill-btn${activeFilterChips.length > 0 ? ' st-pill-btn--active' : ''}`}
           onClick={onOpenFilters}
-          title="Filter watchlist (F)"
+          title="Filter ETFs (F)"
         >
           <span>Filters</span>
           {activeFilterChips.length > 0 && (
@@ -146,7 +105,7 @@ export default function Toolbar({
 
         <span className="st-count-pill" aria-live="polite">
           {shownCount}
-          <span className="st-count-pill__sub">/{totalSourceCount}</span>
+          <span className="st-count-pill__sub">/{totalCount}</span>
         </span>
       </div>
 

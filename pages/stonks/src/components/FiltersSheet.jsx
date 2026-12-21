@@ -12,24 +12,12 @@ import {
 import { columnHasAnyFilter } from './TickerTable';
 
 const QUICK_SCREENS = [
-  { id: 'largeCapLeaders', label: '$100B+ Leaders', desc: 'Cap ≥ $100B · YTD ≥ SPY · >200D' },
+  { id: 'leaders', label: 'Leaders', desc: 'YTD ≥ SPY · >200D' },
   { id: 'allMaGreen', label: 'All MAs Green', desc: 'Above all 5 daily & weekly MAs' },
   { id: 'nearHigh', label: 'Near 52W High', desc: 'Within 5% of 52W closing high' },
   { id: 'bear', label: 'Bear ≤ -20%', desc: 'Down 20%+ from 52W high' },
   { id: 'freshCross', label: 'Fresh 200D Cross', desc: 'Just crossed 200-day SMA' },
-  { id: 'pinned', label: 'Pinned ★', desc: 'Only your starred tickers' },
-];
-
-const CAP_OPTIONS = [
-  { label: '$100B+', value: 100 },
-  { label: '$250B+', value: 250 },
-  { label: '$500B+', value: 500 },
-];
-
-const PE_OPTIONS = [
-  { label: '10–20', value: '10to20' },
-  { label: '10–30', value: '10to30' },
-  { label: '10+', value: '10plus' },
+  { id: 'pinned', label: 'Pinned ★', desc: 'Only your starred ETFs' },
 ];
 
 export default function FiltersSheet({
@@ -38,10 +26,6 @@ export default function FiltersSheet({
   filters,
   activeChipCount,
   shownCount,
-  onToggleType,
-  onSetCapFloor,
-  onSetPeBand,
-  onTogglePinnedOnly,
   onCycleMa,
   onSetAllMa,
   onCycleSpy,
@@ -65,7 +49,7 @@ export default function FiltersSheet({
       open={open}
       onClose={onClose}
       title="Filters"
-      subtitle={`${shownCount} symbols match`}
+      subtitle={`${shownCount} ETFs match`}
       headerActions={activeChipCount > 0 ? (
         <button
           type="button"
@@ -127,76 +111,6 @@ export default function FiltersSheet({
               </div>
             </div>
           )}
-
-          <div className="st-group-section">
-            <div className="st-group-section__head">
-              <h3>Type &amp; Pins</h3>
-            </div>
-            <div className="st-chip-wrap">
-              <button
-                type="button"
-                className={`st-chip${filters.types?.includes('etf') ? ' st-chip--on' : ''}`}
-                aria-pressed={filters.types?.includes('etf')}
-                onClick={() => onToggleType('etf')}
-              >
-                ETFs
-              </button>
-              <button
-                type="button"
-                className={`st-chip${filters.types?.includes('asset') ? ' st-chip--on' : ''}`}
-                aria-pressed={filters.types?.includes('asset')}
-                onClick={() => onToggleType('asset')}
-              >
-                Stocks
-              </button>
-              <button
-                type="button"
-                className={`st-chip${filters.pinnedOnly ? ' st-chip--on' : ''}`}
-                aria-pressed={filters.pinnedOnly}
-                onClick={onTogglePinnedOnly}
-              >
-                Pinned ★
-              </button>
-            </div>
-          </div>
-
-          <div className="st-group-section">
-            <div className="st-group-section__head">
-              <h3>Market Cap Floor</h3>
-            </div>
-            <div className="st-chip-wrap">
-              {CAP_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={`st-chip${filters.capFloor === opt.value ? ' st-chip--on' : ''}`}
-                  aria-pressed={filters.capFloor === opt.value}
-                  onClick={() => onSetCapFloor(opt.value)}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="st-group-section">
-            <div className="st-group-section__head">
-              <h3>Forward P/E</h3>
-            </div>
-            <div className="st-chip-wrap">
-              {PE_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={`st-chip${filters.peBand === opt.value ? ' st-chip--on' : ''}`}
-                  aria-pressed={filters.peBand === opt.value}
-                  onClick={() => onSetPeBand(opt.value)}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div className="st-group-section">
             <div className="st-group-section__head">
