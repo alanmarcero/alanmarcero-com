@@ -198,7 +198,7 @@ export default function HeaderBar({
           )}
           <div className="st-schedule-popover__keys">
             <span className="st-schedule-popover__label">Keys</span>
-            <span className="st-mono">1-3 tabs · / search · S sources · F filters · O sort · V view · R refresh</span>
+            <span className="st-mono">1-3 tabs · / search · F filters · O sort · V view · R refresh</span>
           </div>
           <div className="st-schedule-popover__actions">
             {onBuildShareUrl && (

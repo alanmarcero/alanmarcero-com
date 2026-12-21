@@ -1,11 +1,9 @@
 /**
  * Single source of truth for every table column in Stonks:
- * Leading (4) + Performance (12) + Moving Averages (11) = 27 sortable & filterable columns.
+ * Leading (2) + Performance (12) + Moving Averages (11) = 25 sortable & filterable columns.
  */
 
 import {
-  formatForwardPE,
-  formatMarketCap,
   formatRSIPair,
   formatSignedPercent,
   formatStreak,
@@ -109,8 +107,6 @@ export const LEADING_COLUMNS = [
     defaultDirection: 'asc',
     quickModes: [
       { id: 'pinned', label: 'Pinned ★', tone: 'accent' },
-      { id: 'etf', label: 'ETFs only', tone: 'accent' },
-      { id: 'asset', label: 'Stocks only', tone: 'accent' },
     ],
     getValue: (q, sym) => sym || q?.symbol || '',
     getSortKey: (q, sym) => sym || q?.symbol || '',
@@ -134,45 +130,6 @@ export const LEADING_COLUMNS = [
     getValue: (q) => (q ? q.changePercent : null),
     getSortKey: (q) => (q ? q.changePercent : null),
     format: (q) => (q ? (formatSignedPercent(q.changePercent) ?? '') : ''),
-    getTone: (q) => (q ? priceChangeTone(q.change) : 'neutral'),
-  },
-  {
-    id: 'marketCap',
-    label: 'Mkt Cap',
-    page: 'leading',
-    type: 'cap',
-    unit: '$B',
-    defaultDirection: 'desc',
-    quickModes: [
-      { id: 'cap100', label: '$100B+', tone: 'accent' },
-      { id: 'cap250', label: '$250B+', tone: 'accent' },
-      { id: 'cap500', label: '$500B+', tone: 'accent' },
-      { id: 'cap1000', label: '$1T+', tone: 'accent' },
-      { id: 'noCap', label: 'ETFs (No Cap)', tone: 'neutral' },
-    ],
-    // In billions for intuitive min/max inputs ("100" = $100B)
-    getValue: (q) => (q && q.marketCap !== null ? q.marketCap / 1e9 : null),
-    getSortKey: (q) => (q ? q.marketCap : null),
-    format: (q) => (q ? formatMarketCap(q.marketCap) : ''),
-    getTone: (q) => (q ? priceChangeTone(q.change) : 'neutral'),
-  },
-  {
-    id: 'forwardPE',
-    label: 'Fwd P/E',
-    page: 'leading',
-    type: 'ratio',
-    unit: 'x',
-    defaultDirection: 'desc',
-    quickModes: [
-      { id: 'pe10to20', label: '10–20', tone: 'accent' },
-      { id: 'pe10to30', label: '10–30', tone: 'accent' },
-      { id: 'pe10plus', label: '10+', tone: 'accent' },
-      { id: 'peUnder15', label: '< 15', tone: 'green' },
-      { id: 'hasValue', label: 'Has P/E', tone: 'neutral' },
-    ],
-    getValue: (q) => (q ? q.forwardPE : null),
-    getSortKey: (q) => (q ? q.forwardPE : null),
-    format: (q) => (q ? formatForwardPE(q.forwardPE) : ''),
     getTone: (q) => (q ? priceChangeTone(q.change) : 'neutral'),
   },
 ];
@@ -204,7 +161,7 @@ export const PERFORMANCE_COLUMNS = [
   }),
   {
     id: 'highDays',
-    label: 'D-Since-High',
+    label: 'High-D',
     page: 'performance',
     type: 'days',
     unit: 'days',

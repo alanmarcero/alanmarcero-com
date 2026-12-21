@@ -171,7 +171,7 @@ export function useStonksData(extraSymbols = []) {
     };
   }, [applyQuotePayload, fetchLive]);
 
-  // Periodic polling + clock tick for countdown & D-Since-High
+  // Periodic polling + clock tick for countdown & High-D
   useEffect(() => {
     const tickId = window.setInterval(() => {
       setNowTick(new Date());

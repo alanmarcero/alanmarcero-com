@@ -17,7 +17,6 @@ import {
   tradingDaysBetween,
 } from './schedule.js';
 import {
-  ALL_SOURCE_SYMBOLS,
   MEGA_CAP_EQUITIES,
   SECTOR_ETFS,
   YTD_START_PRICE_OVERRIDES,
@@ -695,7 +694,7 @@ export function computeMarketStats({
   });
 
   const spxYtd = ytdPct('^GSPC');
-  const trackedStockSymbols = ALL_SOURCE_SYMBOLS.filter((s) => (quotes[s]?.marketCap ?? caps[s]) > 0);
+  const trackedStockSymbols = MEGA_CAP_EQUITIES.filter((s) => (quotes[s]?.marketCap ?? caps[s]) > 0);
 
   return [
     ...sinceStats,

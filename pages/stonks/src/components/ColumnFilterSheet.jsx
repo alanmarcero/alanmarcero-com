@@ -7,22 +7,16 @@ import {
 } from '../domain/columns';
 import { columnHasAnyFilter } from './TickerTable';
 
-const CAP_MODE_TO_FLOOR = { cap100: 100, cap250: 250, cap500: 500 };
-const PE_MODE_TO_BAND = { pe10to20: '10to20', pe10to30: '10to30', pe10plus: '10plus' };
-
 function formatStatNumber(val, col) {
   if (val === null || val === undefined || !Number.isFinite(val)) return '--';
-  if (col.type === 'cap') {
-    return val >= 1000 ? `$${(val / 1000).toFixed(1)}T` : `$${Math.round(val)}B`;
-  }
   if (col.type === 'days' || col.type === 'streak') return `${Math.round(val)}`;
-  if (col.type === 'ratio' || col.type === 'rsi') return val.toFixed(1);
+  if (col.type === 'rsi') return val.toFixed(1);
   return `${val >= 0 ? '+' : ''}${val.toFixed(1)}%`;
 }
 
 /**
- * Per-column filter sheet accessible from ANY of the 27 column headers (or from FiltersSheet).
- * Unified with quick preset filters (cap floor, P/E band, symbol type/pins, MA tri-state, vs SPY)
+ * Per-column filter sheet accessible from ANY of the 25 column headers (or from FiltersSheet).
+ * Unified with quick preset filters (pins, MA tri-state, vs SPY)
  * so preset chips and column headers stay 100% in sync.
  */
 export default function ColumnFilterSheet({
@@ -35,10 +29,7 @@ export default function ColumnFilterSheet({
   totalCount,
   onChangeRule,
   onClearColumnAll,
-  onToggleType,
   onTogglePinnedOnly,
-  onSetCapFloor,
-  onSetPeBand,
   onSetMaState,
   onSetSpyState,
   onSortColumn,
@@ -70,16 +61,8 @@ export default function ColumnFilterSheet({
   const isSpyCol = VS_SPY_CHIP_IDS.includes(col.id);
 
   const isModeSelected = (modeId) => {
-    if (col.id === 'ticker') {
-      if (modeId === 'pinned') return Boolean(filters?.pinnedOnly) || currentRule.mode === 'pinned';
-      if (modeId === 'etf') return (filters?.types || []).includes('etf') || currentRule.mode === 'etf';
-      if (modeId === 'asset') return (filters?.types || []).includes('asset') || currentRule.mode === 'asset';
-    }
-    if (col.id === 'marketCap' && modeId in CAP_MODE_TO_FLOOR) {
-      return filters?.capFloor === CAP_MODE_TO_FLOOR[modeId] || currentRule.mode === modeId;
-    }
-    if (col.id === 'forwardPE' && modeId in PE_MODE_TO_BAND) {
-      return filters?.peBand === PE_MODE_TO_BAND[modeId] || currentRule.mode === modeId;
+    if (col.id === 'ticker' && modeId === 'pinned') {
+      return Boolean(filters?.pinnedOnly) || currentRule.mode === 'pinned';
     }
     if (isMaCol && (modeId === 'green' || modeId === 'red')) {
       return filters?.maStates?.[col.id] === modeId || currentRule.mode === modeId;
@@ -92,18 +75,8 @@ export default function ColumnFilterSheet({
   };
 
   const toggleQuickMode = (modeId) => {
-    if (col.id === 'ticker') {
-      if (modeId === 'pinned') { onTogglePinnedOnly?.(); return; }
-      if (modeId === 'etf' || modeId === 'asset') { onToggleType?.(modeId); return; }
-    }
-    if (col.id === 'marketCap' && modeId in CAP_MODE_TO_FLOOR) {
-      onSetCapFloor?.(CAP_MODE_TO_FLOOR[modeId]);
-      if (currentRule.mode) onChangeRule(col.id, (prev) => ({ ...prev, mode: undefined }));
-      return;
-    }
-    if (col.id === 'forwardPE' && modeId in PE_MODE_TO_BAND) {
-      onSetPeBand?.(PE_MODE_TO_BAND[modeId]);
-      if (currentRule.mode) onChangeRule(col.id, (prev) => ({ ...prev, mode: undefined }));
+    if (col.id === 'ticker' && modeId === 'pinned') {
+      onTogglePinnedOnly?.();
       return;
     }
     if (isMaCol && (modeId === 'green' || modeId === 'red')) {
@@ -123,10 +96,6 @@ export default function ColumnFilterSheet({
       }
       return;
     }
-
-    // Clear competing preset on marketCap/forwardPE if selecting a non-preset mode (e.g. $1T+ or <15)
-    if (col.id === 'marketCap' && filters?.capFloor) onSetCapFloor?.(filters.capFloor);
-    if (col.id === 'forwardPE' && filters?.peBand) onSetPeBand?.(filters.peBand);
 
     onChangeRule(col.id, (prev) => ({
       ...prev,
@@ -150,7 +119,7 @@ export default function ColumnFilterSheet({
       open={Boolean(col)}
       onClose={onClose}
       title={`Filter: ${col.label}`}
-      subtitle={`Showing ${matchedCount} of ${totalCount} symbols`}
+      subtitle={`Showing ${matchedCount} of ${totalCount} ETFs`}
       headerActions={active ? (
         <button
           type="button"
@@ -200,7 +169,7 @@ export default function ColumnFilterSheet({
       {col.type === 'text' ? (
         <div className="st-form-block">
           <label className="st-field-label" htmlFor="st-col-query">
-            Ticker or Company Match (comma = exact)
+            Ticker or Name Match (comma = exact)
           </label>
           <input
             id="st-col-query"
@@ -208,7 +177,7 @@ export default function ColumnFilterSheet({
             className="st-input"
             value={currentRule.query || ''}
             onChange={(e) => setField('query', e.target.value)}
-            placeholder="e.g. NVDA, MSFT, or semi"
+            placeholder="e.g. SPY, QQQ, or vanguard"
             autoComplete="off"
             spellCheck={false}
           />
@@ -264,11 +233,8 @@ export default function ColumnFilterSheet({
           )}
           {colStats && (
             <p className="st-field-hint st-mono">
-              Active lists ({colStats.count}): {formatStatNumber(colStats.min, col)} to {formatStatNumber(colStats.max, col)} · Median {formatStatNumber(colStats.median, col)}
+              Watchlist ({colStats.count}): {formatStatNumber(colStats.min, col)} to {formatStatNumber(colStats.max, col)} · Median {formatStatNumber(colStats.median, col)}
             </p>
-          )}
-          {col.type === 'cap' && (
-            <p className="st-field-hint">Values in billions of dollars (e.g. 100 = $100B, 1000 = $1T).</p>
           )}
           {col.type === 'streak' && (
             <p className="st-field-hint">Signed periods since crossover: positive = above average, negative = below.</p>

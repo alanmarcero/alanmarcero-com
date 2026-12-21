@@ -1,5 +1,5 @@
 /**
- * Search parsing, preset filters, universal per-column filtering for ALL 27 ticker columns,
+ * Search parsing, preset filters, universal per-column filtering for ALL 25 ticker columns,
  * stable null-last sorting for ALL columns, and Stat Trends sorting & filtering.
  */
 
@@ -57,9 +57,6 @@ export function matchesSearchTerms(symbol, name, terms) {
 
 export function createEmptyFilters() {
   return {
-    types: [],         // ['etf'] | ['asset'] | ['etf', 'asset']
-    capFloor: null,    // 100 | 250 | 500 (billions)
-    peBand: null,      // '10to20' | '10to30' | '10plus'
     maStates: {},      // { sma200: 'green'|'red', ... }
     spyStates: {},     // { ytd: 'green'|'red', ... }
     pinnedOnly: false,
@@ -87,15 +84,10 @@ function matchesColumnQuickMode(col, mode, quote, { reference, symbol, pinnedSet
 
   if (col.id === 'ticker') {
     if (mode === 'pinned') return pinnedSet?.has(symbol) ?? false;
-    if (mode === 'etf') return quote ? quote.isETF : false;
-    if (mode === 'asset') return quote ? quote.isAsset : false;
     return true;
   }
 
   if (!quote) return false;
-
-  if (mode === 'noCap') return quote.marketCap === null;
-  if (mode === 'hasValue') return col.getValue(quote, symbol) !== null;
 
   if (mode === 'aboveSpy' || mode === 'belowSpy') {
     if (!reference) return false;
@@ -103,24 +95,6 @@ function matchesColumnQuickMode(col, mode, quote, { reference, symbol, pinnedSet
     const refVal = col.getValue(reference, reference.symbol);
     if (val === null || refVal === null) return false;
     return mode === 'aboveSpy' ? val >= refVal : val < refVal;
-  }
-
-  if (col.type === 'cap') {
-    const capB = col.getValue(quote, symbol);
-    if (capB === null) return false;
-    if (mode === 'cap100') return capB >= 100;
-    if (mode === 'cap250') return capB >= 250;
-    if (mode === 'cap500') return capB >= 500;
-    if (mode === 'cap1000') return capB >= 1000;
-  }
-
-  if (col.type === 'ratio') {
-    const pe = col.getValue(quote, symbol);
-    if (pe === null) return false;
-    if (mode === 'pe10to20') return pe >= 10 && pe <= 20;
-    if (mode === 'pe10to30') return pe >= 10 && pe <= 30;
-    if (mode === 'pe10plus') return pe >= 10;
-    if (mode === 'peUnder15') return pe < 15;
   }
 
   if (col.type === 'days') {
@@ -211,34 +185,10 @@ export function matchesAllFilters({
 
   if (filters.pinnedOnly && !pinnedSet?.has(symbol)) return false;
 
-  const hasPresetNonText = (filters.types && filters.types.length > 0)
-    || filters.capFloor !== null && filters.capFloor !== undefined
-    || Boolean(filters.peBand)
-    || Object.values(filters.maStates || {}).some(Boolean)
+  const hasPresetNonText = Object.values(filters.maStates || {}).some(Boolean)
     || Object.values(filters.spyStates || {}).some(Boolean);
 
   if (hasPresetNonText && !quote) return false;
-
-  // Type filter (OR across selected types, matching macOS TickerFilter)
-  if (filters.types && filters.types.length > 0) {
-    const ok = (filters.types.includes('etf') && quote.isETF)
-      || (filters.types.includes('asset') && quote.isAsset);
-    if (!ok) return false;
-  }
-
-  // Cap floor ($B)
-  if (filters.capFloor) {
-    if (quote.marketCap === null || quote.marketCap < filters.capFloor * 1e9) return false;
-  }
-
-  // Forward P/E band
-  if (filters.peBand) {
-    const pe = quote.forwardPE;
-    if (pe === null || pe === undefined) return false;
-    if (filters.peBand === '10to20' && (pe < 10 || pe > 20)) return false;
-    if (filters.peBand === '10to30' && (pe < 10 || pe > 30)) return false;
-    if (filters.peBand === '10plus' && pe < 10) return false;
-  }
 
   // Moving average tri-state chips
   for (const id of MOVING_AVERAGE_CHIP_IDS) {
@@ -264,7 +214,7 @@ export function matchesAllFilters({
     if (state === 'red' && val >= refVal) return false;
   }
 
-  // Universal per-column filters (all 27 columns)
+  // Universal per-column filters (all 25 columns)
   const colFilters = filters.columns || {};
   for (const [colId, rule] of Object.entries(colFilters)) {
     if (!isColumnFilterActive(rule)) continue;
@@ -287,16 +237,6 @@ export function describeActiveFilters(filters) {
 
   if (filters.pinnedOnly) {
     chips.push({ id: 'pinnedOnly', label: 'Pinned ★', tone: 'accent', kind: 'pinnedOnly' });
-  }
-  for (const t of filters.types || []) {
-    chips.push({ id: `type-${t}`, label: t === 'etf' ? 'ETFs' : 'Stocks', tone: 'accent', kind: 'type', value: t });
-  }
-  if (filters.capFloor) {
-    chips.push({ id: `cap-${filters.capFloor}`, label: `Cap $${filters.capFloor}B+`, tone: 'accent', kind: 'capFloor' });
-  }
-  if (filters.peBand) {
-    const labelMap = { '10to20': 'P/E 10–20', '10to30': 'P/E 10–30', '10plus': 'P/E 10+' };
-    chips.push({ id: `pe-${filters.peBand}`, label: labelMap[filters.peBand] || filters.peBand, tone: 'accent', kind: 'peBand' });
   }
   for (const id of MOVING_AVERAGE_CHIP_IDS) {
     const state = filters.maStates?.[id];

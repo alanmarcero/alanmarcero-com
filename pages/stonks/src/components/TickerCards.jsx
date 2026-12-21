@@ -3,8 +3,6 @@ import { BENCHMARK_SYMBOL } from '../domain/universe';
 import { COLUMN_BY_ID } from '../domain/columns';
 import {
   formatCurrency,
-  formatForwardPE,
-  formatMarketCap,
   formatSignedPercent,
   priceChangeTone,
 } from '../domain/metrics';
@@ -27,7 +25,6 @@ export default function TickerCards({
   companyNames,
   sort,
   isLoading,
-  emptyStateProps,
   onSelectSymbol,
   onTogglePin,
   onOpenColumnFilter,
@@ -78,11 +75,7 @@ export default function TickerCards({
       <div className="st-cards-empty">
         <EmptyWatchlistState
           isLoading={isLoading}
-          quotes={quotes}
-          companyNames={companyNames}
-          onSelectSymbol={onSelectSymbol}
           onClearAll={onClearAll}
-          {...(emptyStateProps || {})}
         />
       </div>
     );
@@ -161,21 +154,22 @@ export default function TickerCards({
                     </div>
                   </div>
 
-                  <div className="st-card__meta">
-                    <span>Cap {q ? formatMarketCap(q.marketCap) : '--'}</span>
-                    <span>P/E {q ? formatForwardPE(q.forwardPE) : '--'}</span>
-                    {q?.extendedHoursLabel && (
-                      <span className={`st-tone--${priceChangeTone(q.extendedHoursChangePercent)}`}>
-                        {q.extendedHoursLabel} {formatSignedPercent(q.extendedHoursChangePercent)}
-                      </span>
-                    )}
-                    {activeSortCol.id !== 'ticker' && activeSortCol.id !== 'percent'
-                      && !previewMetrics.some((m) => m.id === activeSortCol.id) && (
-                      <span className={`st-card__sort-pill st-tone--${activeSortCol.getTone(q)}`}>
-                        {activeSortCol.label} {q ? (activeSortCol.format(q) || '--') : '--'}
-                      </span>
-                    )}
-                  </div>
+                  {(q?.extendedHoursLabel || (activeSortCol.id !== 'ticker' && activeSortCol.id !== 'percent'
+                    && !previewMetrics.some((m) => m.id === activeSortCol.id))) && (
+                    <div className="st-card__meta">
+                      {q?.extendedHoursLabel && (
+                        <span className={`st-tone--${priceChangeTone(q.extendedHoursChangePercent)}`}>
+                          {q.extendedHoursLabel} {formatSignedPercent(q.extendedHoursChangePercent)}
+                        </span>
+                      )}
+                      {activeSortCol.id !== 'ticker' && activeSortCol.id !== 'percent'
+                        && !previewMetrics.some((m) => m.id === activeSortCol.id) && (
+                        <span className={`st-card__sort-pill st-tone--${activeSortCol.getTone(q)}`}>
+                          {activeSortCol.label} {q ? (activeSortCol.format(q) || '--') : '--'}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
                   <div className="st-card__metrics">
                     {previewMetrics.map((col) => {

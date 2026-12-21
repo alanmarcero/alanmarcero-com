@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { BENCHMARK_SYMBOL } from '../domain/universe';
+import { LEADING_COLUMNS } from '../domain/columns';
 import { formatCurrency } from '../domain/metrics';
 import { isColumnFilterActive } from '../domain/filterSort';
 import EmptyWatchlistState from './EmptyWatchlistState';
@@ -15,9 +16,7 @@ function FilterIcon() {
 export function columnHasAnyFilter(colId, filters) {
   if (!filters) return false;
   if (isColumnFilterActive(filters.columns?.[colId])) return true;
-  if (colId === 'ticker' && (filters.pinnedOnly || (filters.types?.length || 0) > 0)) return true;
-  if (colId === 'marketCap' && Boolean(filters.capFloor)) return true;
-  if (colId === 'forwardPE' && Boolean(filters.peBand)) return true;
+  if (colId === 'ticker' && filters.pinnedOnly) return true;
   if (filters.maStates?.[colId]) return true;
   if (filters.spyStates?.[colId]) return true;
   return false;
@@ -52,7 +51,7 @@ const TickerRow = memo(function TickerRow({
     >
       {columns.map((col, idx) => {
         const isLeadingSymbol = col.id === 'ticker';
-        const metricIndex = idx - 4; // 4 leading columns before metric columns
+        const metricIndex = idx - LEADING_COLUMNS.length;
         const isBanded = metricIndex >= 0 && metricIndex % 2 === 0;
         const isSortedCol = col.id === sortColumnId;
         const tone = col.getTone(quote);
@@ -122,7 +121,6 @@ export default function TickerTable({
   filters,
   isLoading,
   scrollRef,
-  emptyStateProps,
   onSort,
   onOpenColumnFilter,
   onSelectSymbol,
@@ -142,7 +140,7 @@ export default function TickerTable({
     return () => el.removeEventListener('scroll', onScroll);
   }, [scrollerRef]);
 
-  const statusText = `Showing ${symbols.length} symbols in ${pageLabel}, sorted by ${
+  const statusText = `Showing ${symbols.length} ETFs in ${pageLabel}, sorted by ${
     columns.find((c) => c.id === sort?.columnId)?.label || 'Chg %'
   } ${sort?.direction === 'asc' ? 'ascending' : 'descending'}.`;
 
@@ -171,7 +169,7 @@ export default function TickerTable({
       >
         <table className="st-table">
           <caption id="stonks-table-caption" className="st-sr-only">
-            {pageLabel} stock metrics table. Click any column header to sort or its filter icon to filter that column.
+            {pageLabel} ETF metrics table. Click any column header to sort or its filter icon to filter that column.
           </caption>
 
           <thead>
@@ -182,7 +180,7 @@ export default function TickerTable({
                   ? (sort.direction === 'asc' ? 'ascending' : 'descending')
                   : undefined;
                 const isFiltered = columnHasAnyFilter(col.id, filters);
-                const metricIndex = idx - 4;
+                const metricIndex = idx - LEADING_COLUMNS.length;
                 const isBanded = metricIndex >= 0 && metricIndex % 2 === 0;
                 const isSym = col.id === 'ticker';
 
@@ -271,11 +269,7 @@ export default function TickerTable({
         <div className="st-empty-viewport">
           <EmptyWatchlistState
             isLoading={isLoading}
-            quotes={quotes}
-            companyNames={companyNames}
-            onSelectSymbol={onSelectSymbol}
             onClearAll={onClearAll}
-            {...(emptyStateProps || {})}
           />
         </div>
       )}
