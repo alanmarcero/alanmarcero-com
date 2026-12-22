@@ -15,9 +15,14 @@ describe('StocksApp', () => {
   it('renders one panel per instrument, alphabetically', async () => {
     render(<StocksApp />);
     await loaded();
+    const summaryHeadings = new Set([
+      'Data and methodology',
+      'Year-over-year correlation',
+      'Distance from 200-week SMA',
+    ]);
     const titles = screen.getAllByRole('heading', { level: 2 })
       .map((h) => h.textContent)
-      .filter((t) => t !== 'Data and methodology' && t !== 'Year-over-year correlation');
+      .filter((t) => !summaryHeadings.has(t));
     expect(titles).toHaveLength(INSTRUMENTS.length);
     expect(titles[0]).toBe('CHAT — Generative AI & Tech');
     expect(titles[1]).toBe('DIA — Dow Jones');
@@ -71,5 +76,32 @@ describe('StocksApp', () => {
     expect(
       await screen.findByRole('img', { name: /QQQ 2016 vs 2026 relative percentage performance/i }),
     ).toBeInTheDocument();
+  });
+
+  it('renders the 10-year 200-week SMA % distance chart strictly for SPY, QQQ, SMH, and DIA', async () => {
+    const { container } = render(<StocksApp />);
+    await loaded();
+
+    expect(
+      await screen.findByRole('img', {
+        name: /SPY, QQQ, SMH, DIA percentage distance from the 200-week SMA/i,
+      }),
+    ).toBeInTheDocument();
+
+    const smaPicker = screen.getByRole('group', { name: /Select instrument for 200-week SMA distance/i });
+    expect(within(smaPicker).getAllByRole('button').map((b) => b.textContent))
+      .toEqual(['All', 'SPY', 'QQQ', 'SMH', 'DIA']);
+
+    const smaSection = container.querySelector('#sma-200w-distance');
+    expect(smaSection.textContent).not.toContain('$');
+
+    fireEvent.click(within(smaPicker).getByRole('button', { name: 'SMH' }));
+    expect(
+      await screen.findByRole('img', {
+        name: /^SMH percentage distance from the 200-week SMA/i,
+      }),
+    ).toBeInTheDocument();
+    expect(smaSection.textContent).toMatch(/10-year high \+\d+\.\d+%/);
+    expect(smaSection.textContent).not.toContain('$');
   });
 });

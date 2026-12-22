@@ -121,3 +121,67 @@
 .st-overlay .dd-controls {
   margin-bottom: var(--space-3);
 }
+
+/* -- 10-year % distance from 200-week SMA -------------------------------- */
+.st-sma .dd-controls {
+  margin-bottom: var(--space-3);
+}
+
+.st-sma__legend-item--dim {
+  opacity: 0.38;
+}
+
+.st-sma__zero {
+  stroke: rgba(210, 226, 238, 0.3);
+  stroke-width: 1.25;
+}
+
+.st-sma__line--spy,
+.st-sma__dot--spy,
+.st-sma__endlabel--spy,
+.st-sma__cursor-dot--spy,
+.st-sma__key--spy {
+  --sma-color: var(--phosphor);
+}
+
+.st-sma__line--qqq,
+.st-sma__dot--qqq,
+.st-sma__endlabel--qqq,
+.st-sma__cursor-dot--qqq,
+.st-sma__key--qqq {
+  --sma-color: var(--dd-drawdown);
+}
+
+.st-sma__line--smh,
+.st-sma__dot--smh,
+.st-sma__endlabel--smh,
+.st-sma__cursor-dot--smh,
+.st-sma__key--smh {
+  --sma-color: var(--amber);
+}
+
+.st-sma__line--dia,
+.st-sma__dot--dia,
+.st-sma__endlabel--dia,
+.st-sma__cursor-dot--dia,
+.st-sma__key--dia {
+  --sma-color: #c792ea;
+}
+
+[class*="st-sma__line--"] {
+  stroke: var(--sma-color);
+  stroke-width: 1.8;
+}
+
+[class*="st-sma__dot--"],
+.dd-chart__cursor [class*="st-sma__cursor-dot--"] {
+  fill: var(--sma-color);
+}
+
+[class*="st-sma__endlabel--"] {
+  fill: var(--sma-color);
+}
+
+[class*="st-sma__key--"] {
+  background: var(--sma-color);
+}
