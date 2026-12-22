@@ -35,6 +35,7 @@ export const PLUGINS = [
   {
     repo: 'openSmacker-releases',
     name: 'openSmacker',
+    shotUrl: '/img/plugins/openSmacker.png',
     summary: 'Pitched trance percussion for snares, bells, toms, and rim smacks.',
   },
   {
