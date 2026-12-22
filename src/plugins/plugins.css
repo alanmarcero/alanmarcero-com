@@ -1,12 +1,20 @@
+main:has(.plugin-grid) {
+  gap: var(--space-4);
+}
+
 .page-intro .section-head {
   margin-bottom: var(--space-3);
 }
 
+.page-intro .section-lead {
+  margin-bottom: 0;
+}
+
 .section-lead {
-  max-width: 40rem;
+  max-width: 42rem;
   margin: 0 0 var(--space-4);
   color: var(--ink-muted);
-  font-size: var(--text-lg);
+  font-size: 1.0625rem;
   line-height: 1.6;
 }
 
@@ -15,14 +23,15 @@
 }
 
 .manager-lead {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: start;
+  gap: 0.4rem;
+  margin-bottom: 0;
   padding: var(--space-4);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 42%),
+    radial-gradient(60% 140% at 0% 50%, rgba(62, 232, 158, 0.07), transparent 65%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 44%),
     var(--panel);
   border-radius: var(--radius);
   border-left: 3px solid var(--phosphor);
@@ -30,10 +39,9 @@
 }
 
 .manager-lead h2 {
-  font-size: var(--text-xl);
+  font-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.45rem);
   font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: -0.02em;
 }
 
 .manager-lead p {
@@ -43,29 +51,53 @@
 
 .manager-lead .btn {
   min-height: 2.75rem;
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 44rem) {
+  .manager-lead {
+    grid-template-columns: 1fr auto;
+    column-gap: var(--space-5);
+    align-items: center;
+  }
+
+  .manager-lead .btn {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    justify-self: end;
+    margin-top: 0;
+  }
 }
 
 .beta-note {
-  max-width: 42rem;
-  margin-bottom: var(--space-5);
-  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+  padding: 0.85rem var(--space-3);
   border: 1px solid var(--line);
+  border-left: 2px solid var(--amber);
   border-radius: var(--radius-sm);
-  background: var(--panel-inset);
+  background: rgba(9, 12, 15, 0.72);
   color: var(--ink-muted);
   font-size: var(--text-sm);
   line-height: 1.6;
+}
+
+.plugin-grid .module__media {
+  padding: 0.4rem;
+  background:
+    radial-gradient(85% 90% at 50% 45%, rgba(255, 255, 255, 0.045), transparent 72%),
+    var(--panel-inset);
 }
 
 .plugin-shot {
   display: block;
   width: 100%;
   height: auto;
-  /* Tallest editor shot is about 1060×904. A slightly taller frame plus
-     contain shows every screenshot in full; the media well fills the bars. */
-  aspect-ratio: 1060 / 910;
+  /* Median editor aspect ratio is ~1.86; 16:10 with contain shows every
+     tall drum UI and wide hardware keyboard in full with balanced framing. */
+  aspect-ratio: 16 / 10;
   object-fit: contain;
   object-position: center;
+  border-radius: calc(var(--radius-sm) - 2px);
   background: transparent;
 }
 
@@ -75,20 +107,31 @@
   align-items: start;
 }
 
+.plugin-grid .module__head {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
 .plugin-grid .module__desc {
   flex-grow: 0;
 }
 
 .plugin-version {
-  margin-left: auto;
+  flex-shrink: 0;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(62, 232, 158, 0.24);
+  background: rgba(62, 232, 158, 0.08);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--phosphor);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .plugin-notes {
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
   border-top: 1px solid var(--line);
   padding-top: var(--space-2);
 }
@@ -100,13 +143,20 @@
   font-size: var(--text-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.plugin-notes summary:hover {
+  color: var(--ink);
 }
 
 .plugin-notes__body {
   margin: var(--space-2) 0 0;
+  max-height: 14rem;
+  overflow-y: auto;
   white-space: pre-wrap;
   word-break: break-word;
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--ink-muted);

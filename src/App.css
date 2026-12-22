@@ -184,28 +184,36 @@
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  padding: 0.7rem 1.4rem;
+  padding: 0.65rem 1.25rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--phosphor);
   background: var(--phosphor);
   color: var(--bg);
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.3);
   transition:
     background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .btn:hover,
 .btn:focus-visible {
-  background: transparent;
-  color: var(--phosphor);
-  box-shadow: 0 0 20px var(--phosphor-glow);
+  background: var(--phosphor-bright);
+  border-color: var(--phosphor-bright);
+  color: var(--bg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 20px var(--phosphor-glow);
 }
 
 /* download affordance — a small arrow after the label (decorative) */
@@ -216,16 +224,18 @@
 }
 
 .btn--ghost {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.025);
   border-color: var(--line-strong);
   color: var(--ink-muted);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .btn--ghost:hover,
 .btn--ghost:focus-visible {
-  border-color: var(--amber);
-  color: var(--amber);
-  box-shadow: 0 0 20px var(--amber-glow);
+  background: rgba(62, 232, 158, 0.08);
+  border-color: rgba(62, 232, 158, 0.45);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
 /* --------------------------------------------------------------------------
@@ -240,13 +250,14 @@
 
 .hero-search input {
   width: 100%;
-  padding: 0.85rem 2.6rem 0.85rem 1.1rem;
+  padding: 0.8rem 2.6rem 0.8rem 1rem;
   background: var(--panel-inset);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
@@ -257,7 +268,9 @@
 .hero-search input:focus {
   outline: none;
   border-color: var(--phosphor);
-  box-shadow: 0 0 0 1px var(--phosphor), 0 0 18px var(--phosphor-glow);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.35),
+    0 0 0 3px var(--phosphor-glow);
 }
 
 .search-clear {
@@ -318,14 +331,22 @@
    SECTIONS — rack rows
    -------------------------------------------------------------------------- */
 
-main {
-  max-width: var(--content-max);
-  margin: 0 auto;
-  /* top padding clears the fixed header so a section kicker is not covered */
-  padding: var(--space-5) var(--space-4) 0;
+#root {
+  min-height: calc(100dvh - 3.5rem);
   display: flex;
   flex-direction: column;
-  gap: var(--space-7);
+}
+
+main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  /* top padding clears the fixed header; bottom padding keeps a clear buffer before the footer */
+  padding: var(--space-5) var(--space-4) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
 }
 
 .section-head {
@@ -334,7 +355,7 @@ main {
   gap: var(--space-3);
   border-bottom: 1px solid var(--line);
   padding-bottom: var(--space-3);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .section-title {
@@ -343,24 +364,24 @@ main {
   flex-shrink: 0;
   font-size: var(--text-xl);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
-/* the engraved channel number above each section title (from data-kicker).
+/* the engraved channel label above each section title (from data-kicker).
    absolutely positioned so it never alters the title box / wave alignment */
 .section-title::before {
   content: attr(data-kicker);
   position: absolute;
-  bottom: calc(100% + 0.45rem);
+  bottom: calc(100% + 0.35rem);
   left: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--phosphor-dim);
+  color: var(--phosphor);
+  opacity: 0.82;
   white-space: nowrap;
 }
 
@@ -397,58 +418,37 @@ main {
   gap: var(--space-3);
   padding: var(--space-4);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent 40%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.028), transparent 36%),
     var(--panel);
   border-radius: var(--radius);
   box-shadow: var(--shadow-module);
   transition:
     transform var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out),
     box-shadow var(--dur) var(--ease-out);
-  /* staggered entrance driven by --card-index */
-  animation: module-in var(--dur-slow) var(--ease-out) both;
-  animation-delay: calc(var(--card-index, 0) * 60ms);
+  /* capped stagger so long catalogs like /plugins settle immediately */
+  animation: module-in var(--dur) var(--ease-out) both;
+  animation-delay: calc(min(var(--card-index, 0), 6) * 30ms);
 }
 
 @keyframes module-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(8px);
   }
 }
 
 .module:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
+  background-color: var(--panel-raised);
   box-shadow: var(--shadow-module-raised);
-}
-
-/* corner screws */
-.module::before,
-.module::after {
-  content: '';
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background:
-    linear-gradient(135deg, #3a4449 45%, #20282c 55%);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55) inset;
-}
-
-.module::before {
-  top: 9px;
-  left: 9px;
-}
-
-.module::after {
-  top: 9px;
-  right: 9px;
 }
 
 /* status LED — lights when the module is hovered/focused */
 .module__led {
   position: absolute;
-  top: 13px;
-  right: 26px;
+  top: 12px;
+  right: 12px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -459,7 +459,7 @@ main {
 .module:hover .module__led,
 .module:focus-within .module__led {
   background: var(--phosphor);
-  box-shadow: 0 0 10px var(--phosphor);
+  box-shadow: 0 0 8px var(--phosphor);
 }
 
 .module__hero {
@@ -468,8 +468,9 @@ main {
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-radius: var(--radius);
+  border-radius: calc(var(--radius) - 2px);
   background: var(--panel-inset);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .module__head {
@@ -482,41 +483,39 @@ main {
 .module__title {
   font-size: var(--text-lg);
   font-weight: 700;
-  letter-spacing: 0;
-  padding-top: var(--space-1);
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
 
 /* patch-count chip — a spec sticker on the faceplate */
 .module__badge {
-  padding: 0.12rem 0.55rem;
-  border: 1px solid var(--phosphor-dim);
+  padding: 0.16rem 0.6rem;
+  border: 1px solid rgba(62, 232, 158, 0.28);
   border-radius: 999px;
-  background: var(--phosphor-glow);
+  background: rgba(62, 232, 158, 0.08);
   color: var(--phosphor);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   transition: box-shadow var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 
 /* badge "powers up" when its module is hovered/focused */
 .module:hover .module__badge,
 .module:focus-within .module__badge {
-  border-color: var(--phosphor);
-  box-shadow: 0 0 12px var(--phosphor-glow);
+  border-color: rgba(62, 232, 158, 0.55);
 }
 
 /* amber variant — used for the "Remix" tag on releases */
 .module__badge--amber {
-  border-color: var(--amber);
-  background: var(--amber-glow);
+  border-color: rgba(245, 176, 76, 0.34);
+  background: rgba(245, 176, 76, 0.09);
   color: var(--amber);
 }
 
 .module:hover .module__badge--amber,
 .module:focus-within .module__badge--amber {
-  border-color: var(--amber);
-  box-shadow: 0 0 12px var(--amber-glow);
+  border-color: rgba(245, 176, 76, 0.6);
 }
 
 .module__desc {
@@ -537,7 +536,7 @@ main {
 }
 
 .module__media {
-  border-radius: var(--radius-sm);
+  border-radius: calc(var(--radius) - 2px);
   overflow: hidden;
   background: var(--panel-inset);
   box-shadow: 0 0 0 1px var(--line);
@@ -679,10 +678,13 @@ main {
 
 .contact {
   width: 100%;
+  max-width: 46rem;
 }
 
 .contact:hover {
   transform: none;
+  background-color: var(--panel);
+  box-shadow: var(--shadow-module);
 }
 
 .contact-form {
@@ -714,13 +716,14 @@ main {
   width: 100%;
   padding: 0.75rem 1rem;
   background: var(--panel-inset);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--text-base);
   letter-spacing: normal;
   text-transform: none;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
@@ -733,7 +736,9 @@ main {
 .contact-form__field textarea:focus {
   outline: none;
   border-color: var(--phosphor);
-  box-shadow: 0 0 0 1px var(--phosphor), 0 0 18px var(--phosphor-glow);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.35),
+    0 0 0 3px var(--phosphor-glow);
 }
 
 /* honeypot — off-screen rather than display:none, which some bots skip */
@@ -892,9 +897,8 @@ footer {
   }
 
   main {
-    gap: var(--space-6);
-    padding-left: var(--space-3);
-    padding-right: var(--space-3);
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-3) var(--space-6);
   }
 
   .section-head {
@@ -939,10 +943,9 @@ footer {
 }
 
 .compat-title {
-  font-size: var(--text-lg);
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
@@ -952,6 +955,8 @@ footer {
 
 .compat-panel:hover {
   transform: none;
+  background-color: var(--panel);
+  box-shadow: var(--shadow-module);
 }
 
 .compat-scroll {
@@ -967,7 +972,7 @@ footer {
 
 .compat-table th,
 .compat-table td {
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
@@ -978,8 +983,17 @@ footer {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--phosphor-dim);
+  color: var(--ink-faint);
+  border-bottom-color: var(--line-strong);
   white-space: nowrap;
+}
+
+.compat-table tbody tr {
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.compat-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .compat-table tbody tr:last-child td {

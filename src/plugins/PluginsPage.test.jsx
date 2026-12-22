@@ -47,6 +47,10 @@ describe('PluginsPage', () => {
       'src',
       'https://raw.githubusercontent.com/alanmarcero/openKicker-releases/main/docs/screenshots/preview.png',
     );
+    expect(screen.getByRole('img', { name: 'openSmacker editor' })).toHaveAttribute(
+      'src',
+      '/img/plugins/openSmacker.png',
+    );
     expect(screen.getByRole('img', { name: 'OpenAM-NL3 editor' })).toHaveAttribute(
       'src',
       '/img/plugins/OpenAM-NL3.png',
