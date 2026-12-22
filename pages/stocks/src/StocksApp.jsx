@@ -9,10 +9,15 @@ import InstrumentPanel from './components/InstrumentPanel';
 import { INSTRUMENTS } from './data/instruments';
 import { byLabel } from './instruments';
 import YearOverlayPanel from './overlay/YearOverlayPanel';
+import { SMA_SYMBOLS } from './sma/smaDistance';
+import SmaDistancePanel from './sma/SmaDistancePanel';
 
 const ORDERED = byLabel(INSTRUMENTS);
 const OVERLAY_SYMBOLS = ['SPY', 'QQQ', 'DIA', 'IWM'];
 const OVERLAY_INSTRUMENTS = OVERLAY_SYMBOLS
+  .map((sym) => INSTRUMENTS.find((i) => i.symbol === sym))
+  .filter(Boolean);
+const SMA_INSTRUMENTS = SMA_SYMBOLS
   .map((sym) => INSTRUMENTS.find((i) => i.symbol === sym))
   .filter(Boolean);
 
@@ -38,6 +43,7 @@ function StocksApp() {
 
       <main id="main-content" className="dd-main">
         <YearOverlayPanel instruments={OVERLAY_INSTRUMENTS} />
+        <SmaDistancePanel instruments={SMA_INSTRUMENTS} />
 
         <div className="st-controls">
           <div className="dd-controls">
@@ -74,6 +80,12 @@ function StocksApp() {
               A drawdown runs from a 52-week closing high to the next 52-week
               closing high, and its depth is the lowest close in between. The
               detection level filters by minimum drawdown depth.
+            </li>
+            <li>
+              The 200-week SMA chart plots each session's percentage distance
+              above or below its trailing 200-week simple moving average (199
+              completed weekly closes plus the session close) over the last 10
+              years for SPY, QQQ, SMH, and DIA.
             </li>
             <li>
               SMH before 2011 is Merrill Lynch's Semiconductor HOLDRS, whose
