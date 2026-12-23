@@ -25,7 +25,7 @@ export const ERA_HERO = {
     tagline: 'Web Programmer · Music Producer',
     writeup: [
       'A new approach to synthesizer patch bank design and distribution: every bank is offered on a "name your own price" basis. Try one out before laying down your hard-earned cash.',
-      "Sounds inspired by Anjunabeats, Armada, and the artists they've influenced, for the Access Virus, Nord Lead, Prophet '08, Andromeda, and more.",
+      "Sounds inspired by Anjunabeats, Armada, and the artists they've influenced, for the Virus, Lead 3, Prophet '08, Andromeda, and more.",
       '2,805 people have purchased 3,634 patch banks :: last purchase 5 hours ago.',
     ],
   },
@@ -33,7 +33,7 @@ export const ERA_HERO = {
     tagline: 'AM Sounds · EDM Synth Patches',
     writeup: [
       'Trance, EDM, and synthwave patches for classic hardware and modern emulations. Still name-your-price, still made with love.',
-      'New this era: the Roland SH-01A and Moog Slim / Little Phatty banks join the lineup, each with an HTML5 audio demo.',
+      'New this era: the SH-01A and Slim / Little Phatty banks join the lineup, each with an HTML5 audio demo.',
       '4,014 people have purchased 5,319 patch banks :: last purchase 1 day ago.',
     ],
   },

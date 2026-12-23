@@ -2,7 +2,7 @@ import { createSearchFilter } from "./search";
 
 const ITEMS = [
   { name: "Prophet 08", description: "Trance leads" },
-  { name: "Nord Lead 3", description: "FM pads" },
+  { name: "Lead 3", description: "FM pads" },
   { name: "No description" },
 ];
 
@@ -20,7 +20,7 @@ describe("createSearchFilter", () => {
   it("searches every named field", () => {
     const matches = ITEMS.filter(createSearchFilter("fm", "name", "description"));
 
-    expect(matches.map((item) => item.name)).toEqual(["Nord Lead 3"]);
+    expect(matches.map((item) => item.name)).toEqual(["Lead 3"]);
   });
 
   it("treats a missing field as empty text", () => {

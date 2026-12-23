@@ -10,8 +10,8 @@ Live site: [alanmarcero.com](https://alanmarcero.com)
 
 | Route | Description |
 | --- | --- |
-| `/` (and `/patches`) | Free synthesizer patch banks (Prophet 08/Rev2, Nord Lead 3, Virus TI, Roland SH-01A, Alesis A6 Andromeda, Roland JP-8000/8080, Moog Slim/Little Phatty, Nord Lead 2/2X, Roland JP-08, Waves CODEX, and Audio Demo MIDIs), searchable catalog, YouTube demos, direct `.zip` downloads, and the Compatible Instruments table. |
-| `/plugins` | [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) download and the full catalog of 38 audio plugins (13 drums and effects, 6 clean-room synths, 17 hardware-level synth emulators, and 2 Winamp Classic ports), with live GitHub release tags and expandable release notes. |
+| `/` (and `/patches`) | Free synthesizer patch banks (Prophet 08/Rev2, Lead 3, Virus TI, SH-01A, A6 Andromeda, JP-8000/8080, Slim/Little Phatty, Lead 2/2X, JP-08, CODEX, and Audio Demo MIDIs), searchable catalog, YouTube demos, direct `.zip` downloads, and the Compatible Instruments table. |
+| `/plugins` | [OpenVST Manager](https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest) download and the full catalog of 38 audio plugins (13 drums and effects, 7 clean-room synths, 16 hardware-level synth emulators, and 2 Winamp Classic ports), with live GitHub release tags and expandable release notes. |
 | `/music` | Original tracks and remixes pulled from YouTube, with client-side search and embedded playback. |
 | `/contact` | Contact form backed by AWS SES with browser proof-of-work spam filtering. |
 
