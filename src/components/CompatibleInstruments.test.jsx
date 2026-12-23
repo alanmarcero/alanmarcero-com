@@ -10,10 +10,10 @@ describe('CompatibleInstruments', () => {
     render(<CompatibleInstruments banks={patchBanks} />);
 
     expect(screen.getByRole('heading', { name: 'Compatible Instruments' })).toBeInTheDocument();
-    const andromedaLinks = screen.getAllByRole('link', { name: 'Alesis A6 Andromeda' });
+    const andromedaLinks = screen.getAllByRole('link', { name: 'A6 Andromeda' });
     expect(andromedaLinks[0]).toHaveAttribute('href', '/banks/Alan_M_Andromeda_A6.zip');
     expect(andromedaLinks[1]).toHaveAttribute('href', 'https://www.alesis.com/');
-    expect(screen.getByRole('link', { name: 'Isla Electronics ASYX' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'ASYX' })).toHaveAttribute(
       'href',
       'https://islaelectronics.com/'
     );
