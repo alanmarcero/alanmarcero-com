@@ -23,7 +23,7 @@ describe('PluginsPage', () => {
 
     expect(screen.queryByText('Why does this exist?')).not.toBeInTheDocument();
 
-    expect(PLUGINS).toHaveLength(36);
+    expect(PLUGINS).toHaveLength(38);
 
     PLUGINS.forEach((plugin) => {
       expect(screen.getByRole('heading', { name: plugin.name })).toBeInTheDocument();
@@ -49,11 +49,19 @@ describe('PluginsPage', () => {
     );
     expect(screen.getByRole('img', { name: 'openSmacker editor' })).toHaveAttribute(
       'src',
-      '/img/plugins/openSmacker.png',
+      'https://raw.githubusercontent.com/alanmarcero/openSmacker-releases/main/docs/screenshots/preview.png',
     );
     expect(screen.getByRole('img', { name: 'OpenAM-NL3 editor' })).toHaveAttribute(
       'src',
-      '/img/plugins/OpenAM-NL3.png',
+      'https://raw.githubusercontent.com/alanmarcero/OpenAM-NL3-releases/main/docs/screenshots/preview.png',
+    );
+    expect(screen.getByRole('img', { name: 'OpenAM-ATC1 editor' })).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/alanmarcero/OpenAM-ATC1/main/docs/screenshots/preview.png',
+    );
+    expect(screen.getByRole('img', { name: 'OpenAM-SQ80 editor' })).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/alanmarcero/OpenAM-SQ80/main/docs/screenshots/preview.png',
     );
     expect(screen.getByRole('img', { name: 'OpenAM-NL3-HW editor' })).toHaveAttribute(
       'src',
