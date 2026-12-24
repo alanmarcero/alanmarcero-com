@@ -195,7 +195,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-VirusA',
     name: 'OpenAM-VirusA',
-    summary: 'Hardware-level Virus A Keyboard emulator executing unmodified OS 2.80 (v280g) firmware on emulated SAB 80C535-N and DSP56303 silicon, pre-loaded out of the box with Alan M Bank A plus all 512 Single and 128 Multi presets and the built-in Demo Song, 12 voices, Analog Unison, 16-part multitimbral engine, LFO 3, Arpeggiator, Analog Boost, and Delay Color.',
+    summary: 'Hardware-level Virus A Keyboard emulator executing unmodified OS 2.80 (v280g) firmware on emulated SAB 80C535-N and DSP56303 silicon, pre-loaded out of the box with two Alan M banks in RAM A/B plus the 256 factory Single and 128 Multi presets and the built-in Demo Song, 12 voices, Analog Unison, 16-part multitimbral engine, LFO 3, Arpeggiator, Analog Boost, and Delay Color.',
   },
   {
     repo: 'winamp-classic-equalizer-vst-releases',
