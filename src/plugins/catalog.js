@@ -25,7 +25,7 @@ export const PLUGINS = [
   {
     repo: 'openClapper-releases',
     name: 'openClapper',
-    summary: 'Pitched clap synthesizer with a tuned body, multi-burst flam of up to five hands, impact distortion, gated reverb, Patch Library, and zero-latency brickwall limiter.',
+    summary: 'Pitched clap synthesizer with a tuned body, multi-burst flam of up to five hands, impact distortion, gated reverb, Patch Library, and lookahead brickwall limiter.',
   },
   {
     repo: 'openHatter-releases',
