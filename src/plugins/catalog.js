@@ -20,7 +20,7 @@ export const PLUGINS = [
   {
     repo: 'openKicker-releases',
     name: 'openKicker',
-    summary: '12-model pitched trance kick drum synth across Kick and Effects pages with note-snapped 3-band EQ, velocity HP/LP filters, Beat-4 reverse, bitcrush FX, and Locked-In WAV export.',
+    summary: '12-model pitched trance kick drum synth across Kick and Effects pages with note-snapped 3-band EQ, velocity HP/LP filters, Beat-4 reverse, and drag-out WAV export.',
   },
   {
     repo: 'openClapper-releases',
