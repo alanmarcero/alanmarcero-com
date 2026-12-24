@@ -160,7 +160,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-TX81Z',
     name: 'OpenAM-TX81Z',
-    summary: 'Hardware-level 1987 TX81Z 8-voice, 8-part, 4-operator, 8-waveform FM emulator with an integrated DT-81Z programmer, DX11-style keybed deck, and YM2414 OPZ core. Plays out of the box via a built-in standalone engine with 32-voice Alan M Bank A, factory, and 128 converted 4-op DX7 banks; drop in your own 64 KB TX81Z v1.6 EPROM for HD63B03XP firmware emulation.',
+    summary: 'Hardware-level 1987 TX81Z 8-voice, 8-part, 4-operator, 8-waveform FM emulator with an integrated DT-81Z programmer, DX11-style keybed deck, and YM2414 OPZ core. Plays out of the box via a built-in standalone engine with 32-voice Alan M Bank A, factory, and 128 converted 4-op DX7 voices; drop in your own 64 KB TX81Z v1.6 EPROM for HD63B03XP firmware emulation.',
   },
   {
     repo: 'OpenAM-AN1x',
