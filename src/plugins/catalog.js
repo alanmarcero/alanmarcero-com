@@ -165,7 +165,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-AN1x',
     name: 'OpenAM-AN1x',
-    summary: 'Hardware-level AN1x 10-voice virtual-analog emulator running v1.04 firmware on an emulated H8/3002 CPU with dual YSS236 VOP3 DSPs, YSS233 multi-effects, Analog Unison, ribbon controller, and 128 bundled Alan M Bank A startup scenes. Bring your own AN1x v1.04 ROM.',
+    summary: 'Hardware-level AN1x 10-voice virtual-analog emulator running v1.04 firmware on an emulated H8/3002 CPU with dual YSS236 VOP3 DSPs, YSS233 multi-effects, Analog Unison, ribbon controller, and 128 bundled Alan M Bank A startup voices. Bring your own AN1x v1.04 ROM.',
   },
   {
     repo: 'OpenAM-JX8P',
