@@ -50,7 +50,7 @@ export const PLUGINS = [
   {
     repo: 'openDucker-releases',
     name: 'openDucker',
-    summary: 'Host-synced and free-running rhythmic volume ducking with four recovery curves, six beat rates, and live audition trigger.',
+    summary: 'Host-synced, MIDI, and audio-triggered rhythmic volume ducking with 16 editable curves, optional low-band ducking, lookahead, and an effects rack.',
   },
   {
     repo: 'openGlitchFX-releases',
