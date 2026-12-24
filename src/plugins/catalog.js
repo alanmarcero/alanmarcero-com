@@ -35,7 +35,7 @@ export const PLUGINS = [
   {
     repo: 'openSmacker-releases',
     name: 'openSmacker',
-    summary: 'Tunable percussion synthesizer (v3) with four dedicated engines (Snare, Clap, Tom, Bell), 56 factory presets, 5-stage master chain, and WAV lock-in.',
+    summary: 'Tunable percussion synthesizer (v3) with four dedicated engines (Snare, Tom, Bell, Rim), 56 factory presets, 5-stage master chain, and WAV lock-in.',
   },
   {
     repo: 'openEDMDelay-releases',
