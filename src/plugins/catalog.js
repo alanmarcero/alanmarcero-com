@@ -60,7 +60,7 @@ export const PLUGINS = [
   {
     repo: 'openSausage-releases',
     name: 'openSausage',
-    summary: 'Saturation, reverb, rising pitch, and stereo width in series with selectable saturation algorithms.',
+    summary: 'Saturation, reverb, rising pitch, and stereo width in series with selectable algorithm sets.',
   },
   {
     repo: 'openWallLimiter-releases',
