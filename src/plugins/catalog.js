@@ -140,7 +140,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-PSS680',
     name: 'OpenAM-PSS680',
-    summary: 'Hardware-level PSS-680 emulator with standalone YM3420BF FM playback across 359 bundled voices (led by 100 Alan M Bank A startup voices), Deep FM SysEx Matrix, and stereo chorus; drop in your own PSS-680 ROMs for full 65C02 firmware and 32-wave PCM drum emulation.',
+    summary: 'Hardware-level PSS-680 emulator with standalone YM3420BF FM playback across 359 bundled voices (led by 100 Alan M Bank A startup voices), Full FM Parameter Editor deck, and stereo chorus; drop in your own PSS-680 ROMs for full 65C02 firmware and 32-wave PCM drum emulation.',
   },
   {
     repo: 'OpenAM-Pulse',
