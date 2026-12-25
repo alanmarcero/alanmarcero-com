@@ -30,7 +30,7 @@ export const PLUGINS = [
   {
     repo: 'openHatter-releases',
     name: 'openHatter',
-    summary: 'Tunable off-beat open hi-hat synth for EDM and trance with a 6-oscillator metallic matrix, air sizzle, reverse swell, gated reverb, Patch Library, and Extended Setup drawer.',
+    summary: 'Tunable spun-bronze and air hi-hat synth for electronic and trance drums with a 10-model air engine, modal bronze shell resonators, pitch-tracking multi-bounce stick strikes, Hold notes ADSR, gated shimmer reverb, dotted-sixteenth echo, reverse swell, Patch Library, and Extended Setup.',
   },
   {
     repo: 'openSmacker-releases',
