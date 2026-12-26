@@ -118,6 +118,16 @@ export const PLUGINS = [
     summary: 'Clean-room 36-voice DeepMind 12 analog-modeled polyphonic synthesizer pre-loaded with 640 bundled preset slots (led by 128 Alan M Bank A startup patches), Analog Unison Models, dual DCOs, 12/24 dB ZDF VCF, 8-slot mod matrix, 32-step control sequencer, arpeggiator, and bit-exact .syx bank loading.',
   },
   {
+    repo: 'openVanguard',
+    name: 'openVanguard',
+    summary: "Clean-room 32-voice, 3-oscillator trancegate synthesizer with 42 waveforms, Fatness/VCS stereo sub-oscillators, 27-mode ZDF resonant filter, integrated 16/32-step stereo audio trancegate, 5-mode arpeggiator, Analog Unison, tempo delay, lush hall reverb, native 'VGRD' .fxb/.fxp loading, and 128-patch Alan M Bank A.",
+  },
+  {
+    repo: 'openZeta',
+    name: 'openZeta',
+    summary: 'Clean-room 32-voice, 6-oscillator real-time FFT-bandlimited waveshaping synthesizer with 60 factory waves + 6 user WAV slots, 14 waveshapers, 48-saw MULTI stereo stacks, Dual 36 dB/oct Separation ZDF filters (up to 72 dB/oct serial), Analog Unison, 8x 6-stage sloped envelopes, 16-row curved mod matrix, 6-stage FX + 7-band EQ/cabinet simulator, native .fxb/.fxp loading, and 128-patch Alan M Bank A.',
+  },
+  {
     repo: 'OpenAM-NL3-HW',
     name: 'OpenAM-NL3-HW',
     summary: 'Hardware-level Lead 3 emulator running OS v1.20 firmware on emulated MC68331 and 6x DSP56362 silicon, with Analog Unison, 256 bundled Alan M Lead 3 programs, 26 LED-ring encoders, and Silicon Hardware Inspector. Bring your own Lead 3 OS v1.20 ROM.',
@@ -181,6 +191,16 @@ export const PLUGINS = [
     repo: 'OpenAM-SQ80',
     name: 'OpenAM-SQ80',
     summary: 'Hardware-level 1987 SQ-80 8-voice, 8-track Cross-Wave hybrid synthesizer emulator with MC68B09E CPU, ES5503 DOC, 8x CEM3379 analog voices, Analog Unison, and collapsible voice programmer deck. Includes a 75-wave synthesized fallback engine and bundled 40-patch Alan M Bank A + factory v1.80 banks out of the box; supply your own SQ-80 OS and wave ROMs for authentic hardware ROM emulation.',
+  },
+  {
+    repo: 'OpenAM-K3',
+    name: 'OpenAM-K3',
+    summary: 'Hardware-level 1986 K3 / K3m 6-voice hybrid digital wave, 128-harmonic user additive, SSM2044 4-pole analog VCF, and MN3009 stereo BBD chorus synthesizer emulator with Analog Unison, 39-knob studio programmer, and interactive 128-harmonic drawbar deck. Plays 100 bundled Alan M Bank A & B patches out of the box via a standalone zero-ROM engine; supply your own K3 / K3m ROMs for cycle-accurate 8031 firmware emulation.',
+  },
+  {
+    repo: 'OpenAM-CZ1',
+    name: 'OpenAM-CZ1',
+    summary: 'Hardware-level 1986 CZ-1 16-oscillator velocity and aftertouch Phase Distortion flagship synthesizer emulator with dual uPD7810 MCUs, dual uPD933 PD ASICs, RC-10/RC-30 cartridge bus, Analog Unison, 3-phase stereo BBD chorus, live d(phi) scope, and multi-node 8-stage envelope studio. Plays bundled 64-patch Alan M Bank A and Studio Classics banks out of the box via a standalone 16-oscillator PD engine; supply your own CZ-1 ROMs for firmware emulation.',
   },
   {
     repo: 'OpenAM-QS61',
