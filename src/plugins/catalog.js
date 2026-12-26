@@ -120,12 +120,14 @@ export const PLUGINS = [
   {
     repo: 'openVanguard',
     name: 'openVanguard',
-    summary: "Clean-room 32-voice, 3-oscillator trancegate synthesizer with 42 waveforms, Fatness/VCS stereo sub-oscillators, 27-mode ZDF resonant filter, integrated 16/32-step stereo audio trancegate, 5-mode arpeggiator, Analog Unison, tempo delay, lush hall reverb, native 'VGRD' .fxb/.fxp loading, and 128-patch Alan M Bank A.",
+    summary: "Clean-room 32-voice, 3-oscillator trancegate synthesizer with 42 waveforms, Fatness/VCS stereo sub-oscillators, 27-mode ZDF resonant filter, integrated 16/32-step stereo audio trancegate, 5-mode arpeggiator, Analog Unison, tempo delay, lush hall reverb, native 'VGRD' .fxb/.fxp bank manager, and 128-patch Alan M Bank A.",
+    fallbackShotUrl: '/img/plugins/openVanguard.png',
   },
   {
     repo: 'openZeta',
     name: 'openZeta',
-    summary: 'Clean-room 32-voice, 6-oscillator real-time FFT-bandlimited waveshaping synthesizer with 60 factory waves + 6 user WAV slots, 14 waveshapers, 48-saw MULTI stereo stacks, Dual 36 dB/oct Separation ZDF filters (up to 72 dB/oct serial), Analog Unison, 8x 6-stage sloped envelopes, 16-row curved mod matrix, 6-stage FX + 7-band EQ/cabinet simulator, native .fxb/.fxp loading, and 128-patch Alan M Bank A.',
+    summary: 'Clean-room 32-voice, 6-oscillator real-time FFT-bandlimited waveshaping synthesizer with 60 factory waves + 6 user WAV slots, 14 waveshapers, 48-saw MULTI stereo stacks, Dual 36 dB/oct Separation ZDF filters (up to 72 dB/oct serial), Analog Unison, 8x 6-stage sloped envelopes, 16-row curved mod matrix, 6-stage FX + 7-band EQ/cabinet simulator, native .fxb/.fxp bank manager, and 128-patch Alan M Bank A.',
+    fallbackShotUrl: '/img/plugins/openZeta.png',
   },
   {
     repo: 'OpenAM-NL3-HW',
@@ -195,12 +197,14 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-K3',
     name: 'OpenAM-K3',
-    summary: 'Hardware-level 1986 K3 / K3m 6-voice hybrid digital wave, 128-harmonic user additive, SSM2044 4-pole analog VCF, and MN3009 stereo BBD chorus synthesizer emulator with Analog Unison, 39-knob studio programmer, and interactive 128-harmonic drawbar deck. Plays 100 bundled Alan M Bank A & B patches out of the box via a standalone zero-ROM engine; supply your own K3 / K3m ROMs for cycle-accurate 8031 firmware emulation.',
+    summary: 'Hardware-level 1986 K3 / K3m 6-voice hybrid digital wave, 128-harmonic user additive, SSM2044 4-pole analog VCF, and MN3009 stereo BBD chorus synthesizer emulator with Analog Unison, 39-knob studio programmer, interactive 128-harmonic drawbar deck, and SysEx .syx bank manager. Plays 100 bundled Alan M Bank A & B patches out of the box via a standalone zero-ROM engine; supply your own K3 / K3m ROMs for cycle-accurate 8031 firmware emulation.',
+    fallbackShotUrl: '/img/plugins/OpenAM-K3.png',
   },
   {
     repo: 'OpenAM-CZ1',
     name: 'OpenAM-CZ1',
-    summary: 'Hardware-level 1986 CZ-1 16-oscillator velocity and aftertouch Phase Distortion flagship synthesizer emulator with dual uPD7810 MCUs, dual uPD933 PD ASICs, RC-10/RC-30 cartridge bus, Analog Unison, 3-phase stereo BBD chorus, live d(phi) scope, and multi-node 8-stage envelope studio. Plays bundled 64-patch Alan M Bank A and Studio Classics banks out of the box via a standalone 16-oscillator PD engine; supply your own CZ-1 ROMs for firmware emulation.',
+    summary: 'Hardware-level 1986 CZ-1 16-oscillator velocity and aftertouch Phase Distortion flagship synthesizer emulator with dual uPD7810 MCUs, dual uPD933 PD ASICs, RC-10/RC-30 cartridge bus, Analog Unison, 3-phase stereo BBD chorus, live d(phi) scope, multi-node 8-stage envelope studio, and SysEx .syx bank manager. Plays bundled 64-patch Alan M Bank A and Studio Classics banks out of the box via a standalone 16-oscillator PD engine; supply your own CZ-1 ROMs for firmware emulation.',
+    fallbackShotUrl: '/img/plugins/OpenAM-CZ1.png',
   },
   {
     repo: 'OpenAM-QS61',

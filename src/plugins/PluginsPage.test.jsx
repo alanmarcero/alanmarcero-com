@@ -79,8 +79,34 @@ describe('PluginsPage', () => {
       'src',
       'https://raw.githubusercontent.com/alanmarcero/OpenAM-VirusA/main/docs/screenshots/preview.png',
     );
+    const vanguard = screen.getByRole('img', { name: 'openVanguard editor' });
+    expect(vanguard).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/alanmarcero/openVanguard/main/docs/screenshots/preview.png',
+    );
+    expect(screen.getByRole('img', { name: 'openZeta editor' })).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/alanmarcero/openZeta/main/docs/screenshots/preview.png',
+    );
+    expect(screen.getByRole('img', { name: 'OpenAM-K3 editor' })).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/alanmarcero/OpenAM-K3/main/docs/screenshots/preview.png',
+    );
+    expect(screen.getByRole('img', { name: 'OpenAM-CZ1 editor' })).toHaveAttribute(
+      'src',
+      'https://raw.githubusercontent.com/alanmarcero/OpenAM-CZ1/main/docs/screenshots/preview.png',
+    );
+
+    fireEvent.error(vanguard);
+    expect(screen.getByRole('img', { name: 'openVanguard editor' })).toHaveAttribute(
+      'src',
+      '/img/plugins/openVanguard.png',
+    );
+    fireEvent.error(screen.getByRole('img', { name: 'openVanguard editor' }));
+    expect(screen.getAllByText('Screenshot unavailable')).toHaveLength(1);
+
     fireEvent.error(kicker);
-    expect(screen.getByText('Screenshot unavailable')).toBeInTheDocument();
+    expect(screen.getAllByText('Screenshot unavailable')).toHaveLength(2);
   });
 
   it('shows latest release version and notes from GitHub when available', async () => {

@@ -48,6 +48,7 @@ function writeCachedRelease(repo, data) {
 }
 
 function Shot({ plugin }) {
+  const [src, setSrc] = useState(plugin.shotUrl);
   const [failed, setFailed] = useState(false);
 
   if (failed) {
@@ -61,11 +62,17 @@ function Shot({ plugin }) {
   return (
     <img
       className="plugin-shot"
-      src={plugin.shotUrl}
+      src={src}
       alt={`${plugin.name} editor`}
       loading="lazy"
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={() => {
+        if (plugin.fallbackShotUrl && src !== plugin.fallbackShotUrl) {
+          setSrc(plugin.fallbackShotUrl);
+          return;
+        }
+        setFailed(true);
+      }}
     />
   );
 }
