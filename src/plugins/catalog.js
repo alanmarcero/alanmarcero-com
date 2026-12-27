@@ -105,7 +105,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-NL3-releases',
     name: 'OpenAM-NL3',
-    summary: 'Clean-room 24-voice Lead 3 virtual-analog, deep-FM, and morphing polysynth pre-loaded with 256 patches (my NL3 and NL2-for-NL3 banks), Analog Unison Models, Dual Unison, Chord Memory, arpeggiator, and OS v1.20 .syx/.mid support.',
+    summary: 'Clean-room 24-voice hardware-calibrated Lead 3 virtual-analog, deep-FM, and morphing polysynth pre-loaded with 256 patches (my NL3 and NL2-for-NL3 banks), Analog Unison Models, Dual Unison, Chord Memory, arpeggiator, and OS v1.20 .syx/.mid support.',
   },
   {
     repo: 'OpenAM-ATC1',
@@ -132,7 +132,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-NL3-HW',
     name: 'OpenAM-NL3-HW',
-    summary: 'Hardware-level Lead 3 emulator running OS v1.20 firmware on emulated MC68331 and 6x DSP56362 silicon, with Analog Unison, 256 bundled Alan M Lead 3 programs, 26 LED-ring encoders, and Silicon Hardware Inspector. Bring your own Lead 3 OS v1.20 ROM.',
+    summary: 'Hardware-calibrated Lead 3 emulator running OS v1.20 firmware on emulated MC68331 and 6x DSP56362 silicon, with Analog Unison, 256 bundled Alan M Lead 3 programs, 26 LED-ring encoders, and Silicon Hardware Inspector. Bring your own Lead 3 OS v1.20 ROM.',
   },
   {
     repo: 'OpenAM-NL1',
