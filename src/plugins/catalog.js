@@ -1,4 +1,4 @@
-const MANAGER_RELEASE = 'https://github.com/alanmarcero/alan-m-OpenVSTManager-releases/releases/latest';
+const MANAGER_RELEASE = 'https://github.com/alanmarcero/alan-m-OpenVSTManager/releases/latest';
 
 const repoUrl = (repo) => `https://github.com/alanmarcero/${repo}`;
 const releasesUrl = (repo) => `https://github.com/alanmarcero/${repo}/releases/latest`;
