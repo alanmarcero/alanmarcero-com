@@ -80,7 +80,7 @@ export const PLUGINS = [
   {
     repo: 'openFruit',
     name: 'openFruit',
-    summary: '16-track sample sequencer and Song arranger with pitch detection, per-track key tuning, MIDI root note tracking, root-tone sample browser filtering, and four pattern pages.',
+    summary: '16-track sample sequencer and Song arranger with per-track Auto/Sequence and MIDI Input modes, pitch detection, per-track key tuning, MIDI root note tracking, root-tone sample browser filtering, and four pattern pages.',
   },
   {
     repo: 'OpenAM-01',
