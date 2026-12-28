@@ -10,7 +10,7 @@ export const patchBanks = [
       { name: 'Mopho x4', url: 'https://sequential.com/' },
     ],
     software: [
-      { name: 'OpenAM-R2 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-R2-releases' },
+      { name: 'OpenAM-R2 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-R2' },
       { name: 'Profit-08 (mpc-vst-profit8, GitHub)', url: 'https://github.com/sd88me/mpc-vst-profit8' },
     ],
     formats: ['.syx', '.mid'],
@@ -29,7 +29,7 @@ export const patchBanks = [
       { name: 'Rack 3', url: 'https://www.nordkeyboards.com/' },
     ],
     software: [
-      { name: 'OpenAM-NL3 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3-releases' },
+      { name: 'OpenAM-NL3 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3' },
       { name: 'OpenAM-NL3-HW (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3-HW' },
     ],
     formats: ['.syx', '.MID'],
@@ -70,7 +70,7 @@ export const patchBanks = [
       { name: 'SH-01A', url: 'https://www.roland.com/us/products/sh-01a/' },
     ],
     software: [
-      { name: 'OpenAM-01 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-01-releases' },
+      { name: 'OpenAM-01 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-01' },
     ],
     formats: ['.PRM'],
     description: '64 trance, EDM, and synthwave patches. Basses, leads, pads, and plucks for the SH-01A and SH-101.',
@@ -126,7 +126,7 @@ export const patchBanks = [
       { name: 'Little Phatty (Tribute, Stage, Stage II)', url: 'https://www.moogmusic.com/downloads/little-phatty' },
     ],
     software: [
-      { name: 'OpenAM-SP (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-SP-releases' },
+      { name: 'OpenAM-SP (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-SP' },
     ],
     formats: ['.syx'],
     description: '100 trance patches: 45 basses, 45 leads, and 10 plucks for Slim Phatty and Little Phatty (Tribute, Stage, Stage II) hardware.',
@@ -149,7 +149,7 @@ export const patchBanks = [
       { name: 'Discovery Pro', url: 'https://www.discodsp.com/discoverypro/' },
       { name: 'The Usual Suspects Nodal Red 2x (GitHub)', url: 'https://github.com/dsp56300/gearmulator' },
       { name: 'Retromulator', url: 'https://www.discodsp.com/retromulator/' },
-      { name: 'OpenAM-NL3 (via NL2-for-NL3 bank, GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3-releases' },
+      { name: 'OpenAM-NL3 (via NL2-for-NL3 bank, GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3' },
       { name: 'OpenAM-NL3-HW (via NL2-for-NL3 bank, GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3-HW' },
     ],
     formats: ['.syx', '.MID', '.fxb'],
@@ -167,7 +167,7 @@ export const patchBanks = [
       { name: 'JP-08', url: 'https://www.roland.com/us/products/jp-08/' },
     ],
     software: [
-      { name: 'OpenAM-08 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-08-releases' },
+      { name: 'OpenAM-08 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-08' },
     ],
     formats: ['.PRM'],
     description: '88 trance and synthwave patches for the JP-08 and Jupiter-8. Basses, leads, pads, and plucks.',
