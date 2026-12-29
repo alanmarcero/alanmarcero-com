@@ -132,7 +132,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-NL3-HW',
     name: 'OpenAM-NL3-HW',
-    summary: 'Hardware-calibrated Lead 3 emulator running OS v1.20 firmware on emulated MC68331 and 6x DSP56362 silicon, with Analog Unison, 256 bundled Alan M Lead 3 programs, 26 LED-ring encoders, and Silicon Hardware Inspector. Bring your own Lead 3 OS v1.20 ROM.',
+    summary: 'Hardware-calibrated Lead 3 emulator running OS v1.20 firmware on emulated MC68331 and 6x DSP56362 silicon, with Analog Unison, 256 bundled Alan M Lead 3 programs pre-installed in emulated User Flash, 26 LED-ring encoders, and Silicon Hardware Inspector. Bring your own Lead 3 OS v1.20 ROM.',
   },
   {
     repo: 'OpenAM-NL1',
