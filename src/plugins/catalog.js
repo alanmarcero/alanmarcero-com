@@ -142,7 +142,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-ProphetVS',
     name: 'OpenAM-ProphetVS',
-    summary: 'Hardware-level Prophet VS 24-voice emulator running OS r1.2 firmware across 3 stacked MC68000 boards with 4x I-625 digital oscillators, 24x CEM3379 analog voices, Analog Unison, dual BBD chorus, 2D vector joystick, and 100-program Alan M Bank A + 32 custom user waves. Bring your own Prophet VS EPROM.',
+    summary: 'Hardware-level Prophet VS 24-voice emulator running OS r1.2 firmware across 3 stacked MC68000 boards with 4x I-625 digital oscillators, 24x CEM3379 analog voices, Analog Unison, integrated 3U 45-pot Synth Programmer, dual BBD chorus, 2D vector joystick, and 100-program Alan M Bank A + 32 custom user waves. Bring your own Prophet VS EPROM.',
   },
   {
     repo: 'OpenAM-PSS480',
