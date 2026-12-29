@@ -20,22 +20,22 @@ export const PLUGINS = [
   {
     repo: 'openKicker',
     name: 'openKicker',
-    summary: '24-voice 15-model pitched trance kick drum synth across Kick and Effects pages with 6 transient sources, 375 Hz box-cut sculpting, note-snapped 3-band EQ, velocity HP/LP filters, 144 factory presets, Beat-4 reverse, and drag-out WAV export.',
+    summary: '24-voice 15-model pitched trance kick drum synth across Kick and Effects pages with 6 transient sources, 375 Hz box-cut sculpting, note-snapped 3-band EQ, velocity HP/LP filters, 128 sample-calibrated club, trance, uplifting, and psy factory presets, Beat-4 reverse, and drag-out WAV export.',
   },
   {
     repo: 'openClapper',
     name: 'openClapper',
-    summary: '24-voice pitched clap synthesizer with a tuned body, dual-cavity palm formant, granular noise and snap transient layers, multi-burst and up-to-16-hand crowd flam with 0-85 ms pre-beat shift lead-in, impact distortion, gated reverb, 88 factory presets, Patch Library, and lookahead brickwall limiter.',
+    summary: '24-voice pitched clap synthesizer with a tuned body, dual-cavity palm formant, granular noise and snap transient layers, multi-burst and up-to-16-hand crowd flam with 0-85 ms pre-beat shift lead-in, impact distortion, gated reverb, 128 sample-calibrated club, trance, uplifting, and psy factory presets, Patch Library, and lookahead brickwall limiter.',
   },
   {
     repo: 'openHatter',
     name: 'openHatter',
-    summary: '24-voice tunable spun-bronze and air hi-hat and cymbal synth for electronic and trance drums with a 14-model air engine, 2.5 s reverse-cymbal riser attack, color/density/grain shaping, modal bronze shell resonators, pitch-tracking multi-bounce stick strikes, Hold notes ADSR, gated shimmer reverb, dotted-sixteenth echo, 136 factory presets, Patch Library, and Extended Setup.',
+    summary: '24-voice tunable spun-bronze and air hi-hat and cymbal synth for club and trance drums with a 14-model air engine, 2.5 s reverse-cymbal riser attack, color/density/grain shaping, modal bronze shell resonators, pitch-tracking multi-bounce stick strikes, Hold notes ADSR, gated shimmer reverb, dotted-sixteenth echo, 128 sample-calibrated club, trance, uplifting, and psy factory presets, Patch Library, and Extended Setup.',
   },
   {
     repo: 'openSmacker',
     name: 'openSmacker',
-    summary: '24-voice tunable percussion synthesizer (v3) with four dedicated engines (Snare, Tom, Bell, Rim), 6 body shell voicings, 6 wire sources, key-tracked box cut, pre-shift scoop, 84 factory presets, 5-stage master chain, and WAV lock-in.',
+    summary: '24-voice tunable percussion synthesizer (v3) with four dedicated engines (Snare, Tom, Bell, Rim), 6 body shell voicings, 6 wire sources, key-tracked box cut, pre-shift scoop, 128 sample-calibrated club, trance, uplifting, and psy factory presets, 5-stage master chain, and WAV lock-in.',
   },
   {
     repo: 'openEDMDelay',
