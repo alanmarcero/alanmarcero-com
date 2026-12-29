@@ -3,11 +3,11 @@ export const patchBanks = [
     name: 'Prophet 08 and Rev2',
     instruments: ['Prophet 08', 'Prophet Rev2', 'Mopho', 'Mopho SE', 'Tetra', 'Mopho x4', 'Profit-08 (mpc-vst-profit8)', 'OpenAM-R2'],
     hardware: [
-      { name: 'Prophet 08 (Keyboard, PE, Module)', url: 'https://sequential.com/prophet-08-keyboard/' },
-      { name: 'Prophet Rev2 (8-voice, 16-voice)', url: 'https://sequential.com/hybrid-analog/prophet-rev2/' },
-      { name: 'Mopho / Mopho SE', url: 'https://sequential.com/mopho-documentation/' },
-      { name: 'Tetra', url: 'https://sequential.com/tetra-documentation/' },
-      { name: 'Mopho x4', url: 'https://sequential.com/' },
+      { name: 'Prophet 08 (Keyboard, PE, Module)' },
+      { name: 'Prophet Rev2 (8-voice, 16-voice)' },
+      { name: 'Mopho / Mopho SE' },
+      { name: 'Tetra' },
+      { name: 'Mopho x4' },
     ],
     software: [
       { name: 'OpenAM-R2 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-R2' },
@@ -25,8 +25,8 @@ export const patchBanks = [
     name: 'Lead 3 and Rack 3',
     instruments: ['Lead 3', 'Rack 3', 'OpenAM-NL3', 'OpenAM-NL3-HW'],
     hardware: [
-      { name: 'Lead 3', url: 'https://www.nordkeyboards.com/' },
-      { name: 'Rack 3', url: 'https://www.nordkeyboards.com/' },
+      { name: 'Lead 3' },
+      { name: 'Rack 3' },
     ],
     software: [
       { name: 'OpenAM-NL3 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-NL3' },
@@ -37,18 +37,18 @@ export const patchBanks = [
     count: 128,
     audioDemo: ['4KB7t5v5jJc'],
     downloadLink: '/banks/Alan-M_Nord_Lead_3.zip',
-    image: '/img/patch-banks/nordlead3.webp',
+    image: '/img/patch-banks/lead3.webp',
     imageAlt: 'Lead 3 synthesizer, 128-patch free bank',
   },
   {
     name: 'Virus TI and TI2, OsTIrus, Viper',
     instruments: ['Virus TI', 'Virus TI2', 'Virus TI Polar', 'Virus TI Snow', 'Virus PowerCore / TDM', 'OsTIrus', 'Viper', 'Retromulator'],
     hardware: [
-      { name: 'Virus TI', url: 'https://www.virus.info/' },
-      { name: 'Virus TI2', url: 'https://www.virus.info/' },
-      { name: 'Virus TI Polar', url: 'https://www.virus.info/' },
-      { name: 'Virus TI Snow', url: 'https://www.virus.info/' },
-      { name: 'Virus PowerCore / TDM', url: 'https://www.virus.info/' },
+      { name: 'Virus TI' },
+      { name: 'Virus TI2' },
+      { name: 'Virus TI Polar' },
+      { name: 'Virus TI Snow' },
+      { name: 'Virus PowerCore / TDM' },
     ],
     software: [
       { name: 'The Usual Suspects OsTIrus (GitHub)', url: 'https://github.com/dsp56300/gearmulator' },
@@ -67,7 +67,7 @@ export const patchBanks = [
     name: 'SH-01A',
     instruments: ['SH-01A', 'OpenAM-01'],
     hardware: [
-      { name: 'SH-01A', url: 'https://www.roland.com/us/products/sh-01a/' },
+      { name: 'SH-01A' },
     ],
     software: [
       { name: 'OpenAM-01 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-01' },
@@ -84,7 +84,7 @@ export const patchBanks = [
     name: 'A6 Andromeda',
     instruments: ['A6 Andromeda', 'ASYX'],
     hardware: [
-      { name: 'A6 Andromeda', url: 'https://www.alesis.com/' },
+      { name: 'A6 Andromeda' },
     ],
     software: [
       { name: 'ASYX', url: 'https://islaelectronics.com/' },
@@ -101,8 +101,8 @@ export const patchBanks = [
     name: 'JP-8000, JP-8080, JE-8086, and Airwave',
     instruments: ['JP-8000', 'JP-8080', 'JE-8086', 'Airwave', 'Retromulator', 'Corona'],
     hardware: [
-      { name: 'JP-8000', url: 'https://www.roland.com/us/support/by_product/jp-8000/' },
-      { name: 'JP-8080', url: 'https://www.roland.com/us/support/by_product/jp-8080/' },
+      { name: 'JP-8000' },
+      { name: 'JP-8080' },
     ],
     software: [
       { name: 'The Usual Suspects JE-8086 (GitHub)', url: 'https://github.com/dsp56300/gearmulator' },
@@ -122,8 +122,8 @@ export const patchBanks = [
     name: 'Slim Phatty and Little Phatty',
     instruments: ['Slim Phatty', 'Little Phatty', 'Little Phatty Stage II', 'OpenAM-SP'],
     hardware: [
-      { name: 'Slim Phatty', url: 'https://www.moogmusic.com/downloads/slim-phatty' },
-      { name: 'Little Phatty (Tribute, Stage, Stage II)', url: 'https://www.moogmusic.com/downloads/little-phatty' },
+      { name: 'Slim Phatty' },
+      { name: 'Little Phatty (Tribute, Stage, Stage II)' },
     ],
     software: [
       { name: 'OpenAM-SP (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-SP' },
@@ -133,16 +133,16 @@ export const patchBanks = [
     count: 100,
     audioDemo: ['Naz0NJVPkpc'],
     downloadLink: '/banks/Alan-M_Moog_Phatty_Rev1.zip',
-    image: '/img/patch-banks/moog-phatty.webp',
+    image: '/img/patch-banks/slim-phatty.webp',
     imageAlt: 'Slim Phatty synthesizer, 100-patch free bank',
   },
   {
     name: 'Lead 2X, Lead 2, Discovery Pro',
     instruments: ['Lead 2X', 'Lead 2', 'Rack 2X', 'Rack 2', 'Discovery', 'Discovery Pro', 'Nodal Red 2x', 'Retromulator', 'OpenAM-NL3', 'OpenAM-NL3-HW'],
     hardware: [
-      { name: 'Lead 2 / 2X', url: 'https://www.nordkeyboards.com/' },
-      { name: 'Rack 2 / 2X', url: 'https://www.nordkeyboards.com/' },
-      { name: 'Lead 3 / Rack 3 (via NL2-for-NL3 bank)', url: 'https://www.nordkeyboards.com/' },
+      { name: 'Lead 2 / 2X' },
+      { name: 'Rack 2 / 2X' },
+      { name: 'Lead 3 / Rack 3 (via NL2-for-NL3 bank)' },
     ],
     software: [
       { name: 'Discovery', url: 'https://www.discodsp.com/discovery/' },
@@ -157,14 +157,14 @@ export const patchBanks = [
     count: 128,
     audioDemo: ['821zcTGdt1c', 'fLQ8gW8Op-Q'],
     downloadLink: '/banks/Alan_M_Nord_Lead_2x.zip',
-    image: '/img/patch-banks/nordlead2x.webp',
+    image: '/img/patch-banks/lead2x.webp',
     imageAlt: 'Lead 2X synthesizer, 128-patch free bank',
   },
   {
     name: 'JP-08',
     instruments: ['JP-08', 'OpenAM-08'],
     hardware: [
-      { name: 'JP-08', url: 'https://www.roland.com/us/products/jp-08/' },
+      { name: 'JP-08' },
     ],
     software: [
       { name: 'OpenAM-08 (GitHub)', url: 'https://github.com/alanmarcero/OpenAM-08' },
@@ -182,14 +182,14 @@ export const patchBanks = [
     instruments: ['CODEX'],
     hardware: [],
     software: [
-      { name: 'CODEX', url: 'https://www.waves.com/plugins/codex' },
+      { name: 'CODEX' },
     ],
     formats: ['.xps'],
     description: '128 wavetable patches: pads, leads, basses, and textures.',
     count: 128,
     audioDemo: [],
     downloadLink: '/banks/Alan-M_CODEX.zip',
-    image: '/img/patch-banks/waves-codex.webp',
+    image: '/img/patch-banks/codex.webp',
     imageAlt: 'CODEX synthesizer, 128-patch free bank',
   },
   {
