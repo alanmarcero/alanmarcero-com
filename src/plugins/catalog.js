@@ -118,10 +118,10 @@ export const PLUGINS = [
     summary: 'Clean-room 36-voice DeepMind 12 analog-modeled polyphonic synthesizer pre-loaded with 640 bundled preset slots (led by 128 Alan M Bank A startup patches), Analog Unison Models, dual DCOs, 12/24 dB ZDF VCF, 8-slot mod matrix, 32-step control sequencer, arpeggiator, and bit-exact .syx bank loading.',
   },
   {
-    repo: 'openVanguard',
-    name: 'openVanguard',
+    repo: 'openValkyrie',
+    name: 'openValkyrie',
     summary: "Clean-room 32-voice, 3-oscillator trancegate synthesizer with 42 waveforms, Fatness/VCS stereo sub-oscillators, 27-mode ZDF resonant filter, integrated 16/32-step stereo audio trancegate, 5-mode arpeggiator, Analog Unison, tempo delay, lush hall reverb, native 'VGRD' .fxb/.fxp bank manager, and 128-patch Alan M Bank A.",
-    fallbackShotUrl: '/img/plugins/openVanguard.png',
+    fallbackShotUrl: '/img/plugins/openValkyrie.png',
   },
   {
     repo: 'openZeta',
@@ -222,14 +222,14 @@ export const PLUGINS = [
     summary: 'Hardware-level Virus A Keyboard emulator executing unmodified OS 2.80 (v280g) firmware on dual stacked SAB 80C535-N and DSP56303 boards, pre-loaded out of the box with two Alan M banks in RAM A/B plus the 256 factory Single and 128 Multi presets and the built-in Demo Song, 24 voices, Analog Unison, 16-part multitimbral engine, LFO 3, Arpeggiator, Analog Boost, and Delay Color.',
   },
   {
-    repo: 'winamp-classic-equalizer-vst',
-    name: 'Winamp Classic Equalizer',
-    summary: "Ten-band graphic equalizer modeled on Winamp's classic 275x116 EQ window with 4Front EQ10 and Constant-Q engines, Windowshade mode, skin loading, and .eqf presets. Private use only.",
+    repo: 'openClassicEQ',
+    name: 'openClassicEQ',
+    summary: 'Ten-band graphic equalizer modeled on the classic 275x116 desktop EQ window with 4Front-style EQ10 and Constant-Q engines, Windowshade mode, skin loading, and .eqf presets.',
   },
   {
-    repo: 'winamp-classic-visualizer-vst',
-    name: 'Winamp Classic Visualizer',
-    summary: 'Classic 76x16 Winamp spectrum analyzer and oscilloscope VST3 with zero-latency audio passthrough, peak falloff controls, refresh rate options, and viscolor.txt skin palettes. Private use only.',
+    repo: 'openClassicVis',
+    name: 'openClassicVis',
+    summary: 'Classic 76x16 desktop spectrum analyzer and oscilloscope VST3 with zero-latency audio passthrough, peak falloff controls, refresh rate options, and viscolor.txt skin palettes.',
   },
 ].map((plugin) => ({
   ...plugin,

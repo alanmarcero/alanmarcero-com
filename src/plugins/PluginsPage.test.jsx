@@ -79,10 +79,10 @@ describe('PluginsPage', () => {
       'src',
       'https://raw.githubusercontent.com/alanmarcero/OpenAM-VirusA/main/docs/screenshots/preview.png',
     );
-    const vanguard = screen.getByRole('img', { name: 'openVanguard editor' });
-    expect(vanguard).toHaveAttribute(
+    const valkyrie = screen.getByRole('img', { name: 'openValkyrie editor' });
+    expect(valkyrie).toHaveAttribute(
       'src',
-      'https://raw.githubusercontent.com/alanmarcero/openVanguard/main/docs/screenshots/preview.png',
+      'https://raw.githubusercontent.com/alanmarcero/openValkyrie/main/docs/screenshots/preview.png',
     );
     expect(screen.getByRole('img', { name: 'openZeta editor' })).toHaveAttribute(
       'src',
@@ -97,12 +97,12 @@ describe('PluginsPage', () => {
       'https://raw.githubusercontent.com/alanmarcero/OpenAM-CZ1/main/docs/screenshots/preview.png',
     );
 
-    fireEvent.error(vanguard);
-    expect(screen.getByRole('img', { name: 'openVanguard editor' })).toHaveAttribute(
+    fireEvent.error(valkyrie);
+    expect(screen.getByRole('img', { name: 'openValkyrie editor' })).toHaveAttribute(
       'src',
-      '/img/plugins/openVanguard.png',
+      '/img/plugins/openValkyrie.png',
     );
-    fireEvent.error(screen.getByRole('img', { name: 'openVanguard editor' }));
+    fireEvent.error(screen.getByRole('img', { name: 'openValkyrie editor' }));
     expect(screen.getAllByText('Screenshot unavailable')).toHaveLength(1);
 
     fireEvent.error(kicker);
