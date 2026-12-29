@@ -25,12 +25,12 @@ export const PLUGINS = [
   {
     repo: 'openClapper',
     name: 'openClapper',
-    summary: '24-voice pitched clap synthesizer with a tuned body, multi-burst flam of up to five hands, impact distortion, gated reverb, Patch Library, and lookahead brickwall limiter.',
+    summary: '24-voice pitched clap synthesizer with a tuned body, dual-cavity palm formant, multi-burst and up-to-16-hand crowd flam with pre-beat shift lead-in, impact distortion, gated reverb, Patch Library, and lookahead brickwall limiter.',
   },
   {
     repo: 'openHatter',
     name: 'openHatter',
-    summary: '24-voice tunable spun-bronze and air hi-hat synth for electronic and trance drums with a 10-model air engine, modal bronze shell resonators, pitch-tracking multi-bounce stick strikes, Hold notes ADSR, gated shimmer reverb, dotted-sixteenth echo, reverse swell, Patch Library, and Extended Setup.',
+    summary: '24-voice tunable spun-bronze and air hi-hat synth for electronic and trance drums with a 14-model air engine, color/density/grain shaping, modal bronze shell resonators, pitch-tracking multi-bounce stick strikes, Hold notes ADSR, gated shimmer reverb, dotted-sixteenth echo, reverse swell, Patch Library, and Extended Setup.',
   },
   {
     repo: 'openSmacker',
