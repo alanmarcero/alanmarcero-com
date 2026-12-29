@@ -100,7 +100,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-R2',
     name: 'OpenAM-R2',
-    summary: "24-voice hardware-calibrated bi-timbral Prophet '08 and Rev2 virtual-analog polysynth pre-loaded with my 128-patch Prophet '08 bank (with '08 mode), Curtis 4-pole ladder and 8-voice tolerances, Analog Unison Models, and Prophet '08 / Rev2 SysEx patch loading and saving.",
+    summary: "24-voice hardware-calibrated bi-timbral Prophet '08 and Rev2 virtual-analog polysynth pre-loaded with my 128-patch Prophet '08 bank (with '08 mode), PA397 4-pole ladder, waveshapers, and 8-voice tolerances, Analog Unison Models, and Prophet '08 / Rev2 SysEx patch loading and saving.",
   },
   {
     repo: 'OpenAM-NL3',
