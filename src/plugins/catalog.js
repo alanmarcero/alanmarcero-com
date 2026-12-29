@@ -182,7 +182,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-JX8P',
     name: 'OpenAM-JX8P',
-    summary: 'Hardware-level JX-8P 24-voice analog emulator with standalone 24-voice DCO/IR3R05/BBD stereo chorus playback, Analog Unison, bundled Alan M Bank A and factory patches, virtual M-16C cartridge, and docked PG-800 programmer; supply your own JX-8P v2.1 EPROMs for 4 stacked dual HD6303R / 8031 firmware boards.',
+    summary: 'Hardware-level JX-8P 24-voice analog emulator with standalone 24-voice DCO/IR3R05/BBD stereo chorus playback, Analog Unison, bundled Alan M Bank A and factory patches, virtual M-16C cartridge, integrated 50-control PG-800 hardware programmer above the keybed, and collapsible silicon monitor; supply your own JX-8P v2.1 EPROMs for 4 stacked dual HD6303R / 8031 firmware boards.',
   },
   {
     repo: 'OpenAM-AlphaJuno2',
