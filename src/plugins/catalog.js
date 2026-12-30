@@ -85,7 +85,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-01',
     name: 'OpenAM-01',
-    summary: '24-voice SH-01A virtual-analog polysynth pre-loaded with my 64-patch SH-01A bank, Analog Unison Models, dot-matrix LCD, arpeggio, 100-step sequencer, and .PRM patch loading.',
+    summary: '24-voice hardware-calibrated SH-01A virtual-analog polysynth pre-loaded with my 64-patch SH-01A bank, IR3109 4-pole ladder, BA662 VCA, fast ORIGINAL and audio-rate ADVANCED LFOs, Analog Unison Models, dot-matrix LCD, arpeggio, 100-step sequencer, and .PRM patch loading.',
   },
   {
     repo: 'OpenAM-08',
