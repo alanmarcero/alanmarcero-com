@@ -90,7 +90,7 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-08',
     name: 'OpenAM-08',
-    summary: '24-voice dual-part JP-08 virtual-analog polysynth pre-loaded with my JP-08 patch bank (64 patches, 8 presets, 16 patterns), Analog Unison Models, JUNO-106 and CE-1 choruses, and .PRM backup loading.',
+    summary: '24-voice hardware-calibrated dual-part JP-08 virtual-analog polysynth pre-loaded with my JP-08 patch bank (64 patches, 8 presets, 16 patterns), IR3109 4-pole ladder with BA662 feedback knee, bipolar/unipolar Cross-Mod, fast per-sample 6-wave LFO, Analog Unison Models, JUNO-106 and CE-1 choruses, and .PRM backup loading.',
   },
   {
     repo: 'OpenAM-SP',
