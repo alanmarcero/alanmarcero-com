@@ -80,7 +80,7 @@ export const PLUGINS = [
   {
     repo: 'openFruit',
     name: 'openFruit',
-    summary: '16-track drum sampler and step sequencer (defaulting to 4 MIDI Input tracks) with inline sample-stepping arrows, per-track Auto/Sequence and MIDI Input modes, pitch detection, per-track key tuning, MIDI root note tracking, root-tone sample browser filtering, and four pattern pages.',
+    summary: '16-track drum sampler and step sequencer (defaulting to 4 MIDI Input tracks) with Octaves and Channels MIDI routing, time-preserving Pitch Lock and polyphonic Transpose (Auto/Lock/Shift), per-track Tempo Match (1/2x, 1x, 2x) with seamless Loop hold, filename and beat-1 loop tonic detection, live waveform playhead, inline sample-stepping arrows, and four pattern pages.',
   },
   {
     repo: 'OpenAM-01',
@@ -214,12 +214,12 @@ export const PLUGINS = [
   {
     repo: 'OpenAM-VirusClassic',
     name: 'OpenAM-VirusClassic',
-    summary: 'Hardware-level Virus Classic Keyboard emulator executing unmodified OS 4.90 Build 061 firmware on emulated SAB 80C535-N and DSP56362 silicon, pre-loaded out of the box with Alan M Bank A plus all 1,024 factory Single and 128 Multi presets, 24 voices, Analog Unison, 16-part multitimbral engine, Reverb, 17 pattern delays, 6-stage phaser, and 32-band vocoder.',
+    summary: 'Hardware-level Virus Classic Keyboard emulator executing unmodified OS 4.90 Build 061 firmware on emulated SAB 80C535-N and DSP56362 silicon, with bundled Alan M Bank A presets, 24 voices, Analog Unison, 16-part multitimbral engine, Reverb, 17 pattern delays, 6-stage phaser, and 32-band vocoder. Bring your own Virus Classic OS 4.90 ROM.',
   },
   {
     repo: 'OpenAM-VirusA',
     name: 'OpenAM-VirusA',
-    summary: 'Hardware-level Virus A Keyboard emulator executing unmodified OS 2.80 (v280g) firmware on dual stacked SAB 80C535-N and DSP56303 boards, pre-loaded out of the box with two Alan M banks in RAM A/B plus the 256 factory Single and 128 Multi presets and the built-in Demo Song, 24 voices, Analog Unison, 16-part multitimbral engine, LFO 3, Arpeggiator, Analog Boost, and Delay Color.',
+    summary: 'Hardware-level Virus A Keyboard emulator executing unmodified OS 2.80 (v280g) firmware on dual stacked SAB 80C535-N and DSP56303 boards, with two bundled Alan M RAM banks, 24 voices, Analog Unison, 16-part multitimbral engine, LFO 3, Arpeggiator, Analog Boost, and Delay Color. Bring your own Virus A OS 2.80 ROM.',
   },
   {
     repo: 'openClassicEQ',
