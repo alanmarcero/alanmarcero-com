@@ -5,15 +5,38 @@ import { mintStamp, sha256Hex } from '../utils/contactStamp';
 
 const EMPTY = { name: '', email: '', message: '', website: '' };
 const FALLBACK_ERROR = 'Your message could not be sent. Please try again later.';
+const MAX_ERROR_LENGTH = 200;
+const LIMITS = { name: 100, email: 254, minMessage: 10, maxMessage: 5000, maxLinks: 2 };
+const SINGLE_LINK_RE = /https?:\/\/|www\./i;
+const LINK_RE = /https?:\/\/|www\./gi;
+
+class ContactUserError extends Error {}
+
+const clientValidationError = ({ name, email, message }) => {
+  if (!name || name.length > LIMITS.name) return 'Please enter your name.';
+  if (SINGLE_LINK_RE.test(name)) return 'Please enter your name without links.';
+  if (!email || email.length > LIMITS.email) return 'Please enter a valid email address.';
+  if (message.length < LIMITS.minMessage) return 'Your message is a little short.';
+  if (message.length > LIMITS.maxMessage) return 'Your message is too long.';
+  if ((message.match(LINK_RE) ?? []).length > LIMITS.maxLinks) return 'Please include no more than two links.';
+  return null;
+};
+
+const safeServerError = (data) =>
+  typeof data?.error === 'string' && data.error.length > 0 && data.error.length <= MAX_ERROR_LENGTH
+    ? data.error
+    : FALLBACK_ERROR;
 
 // POSTs reach the Lambda through CloudFront's origin access control, which
 // signs the request but cannot hash the body itself: the viewer must send the
 // body's SHA-256 in x-amz-content-sha256.
-export async function sendContact(fields, startedAt) {
+export async function sendContact(fields, startedAt, { signal } = {}) {
   const ts = Date.now();
   const name = fields.name.trim();
   const email = fields.email.trim();
   const message = fields.message.trim();
+  const problem = clientValidationError({ name, email, message });
+  if (problem) throw new ContactUserError(problem);
   const nonce = await mintStamp({ ts, name, email, message });
   const body = JSON.stringify({
     name, email, message,
@@ -24,6 +47,9 @@ export async function sendContact(fields, startedAt) {
   });
   const response = await fetch(CONTACT_URL, {
     method: 'POST',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    signal,
     headers: {
       'Content-Type': 'application/json',
       'x-amz-content-sha256': await sha256Hex(body),
@@ -32,7 +58,7 @@ export async function sendContact(fields, startedAt) {
   });
   if (response.ok) return;
   const data = await response.json().catch(() => ({}));
-  throw new Error(data.error || FALLBACK_ERROR);
+  throw new ContactUserError(safeServerError(data));
 }
 
 function ContactForm() {
@@ -41,28 +67,40 @@ function ContactForm() {
   const [error, setError] = useState('');
   const startedAt = useRef(0);
   const mounted = useRef(true);
+  const submitting = useRef(false);
+  const abortController = useRef(null);
 
   useEffect(() => {
     startedAt.current = Date.now();
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+      abortController.current?.abort();
+    };
   }, []);
 
   const update = (key) => (event) => setFields((f) => ({ ...f, [key]: event.target.value }));
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    const controller = new AbortController();
+    abortController.current = controller;
     setStatus('sending');
     setError('');
     try {
-      await sendContact(fields, startedAt.current);
+      await sendContact(fields, startedAt.current, { signal: controller.signal });
       if (!mounted.current) return;
+      startedAt.current = Date.now();
       setFields(EMPTY);
       setStatus('sent');
     } catch (err) {
       if (!mounted.current) return;
-      setError(err.message || FALLBACK_ERROR);
+      setError(err instanceof ContactUserError ? err.message : FALLBACK_ERROR);
       setStatus('error');
+    } finally {
+      submitting.current = false;
     }
   };
 

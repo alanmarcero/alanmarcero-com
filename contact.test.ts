@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import {
-  handleContact, resetContactState, stampInput, leadingZeroBits, clientIp, validationError,
+  CONTACT_HEADERS, handleContact, resetContactState, stampInput, leadingZeroBits, validationError,
   POW_BITS, type ContactPayload, type SendMail,
 } from "./contact";
 import { handler } from "./index";
@@ -26,7 +26,6 @@ const event = (body: unknown, headers: Record<string, string> = {}) => ({
   headers: {
     origin: "https://alanmarcero.com",
     "content-type": "application/json",
-    "x-site-viewer-ip": "203.0.113.9",
     ...headers,
   },
 });
@@ -42,18 +41,19 @@ beforeEach(() => {
 });
 
 describe("handleContact", () => {
-  it("sends a valid message to the configured recipient with reply-to set", async () => {
-    const res = await run(event(payload()));
+  it("sends a valid message without tracking or emailing any IP address", async () => {
+    const res = await run(event(payload(), { "x-site-viewer-ip": "203.0.113.9" }));
     expect(res.statusCode).toBe(200);
-    expect(res.headers).toEqual({ "Content-Type": "application/json", "Cache-Control": "no-store" });
+    expect(res.headers).toEqual(CONTACT_HEADERS);
     expect(send).toHaveBeenCalledWith(expect.objectContaining({
       to: "owner@example.net",
       replyTo: "ada@example.com",
       subject: "Contact form: Ada",
       from: expect.stringContaining("@alanmarcero.com"),
+      text: `From: Ada <ada@example.com>\n\n${BASE.message}\n`,
     }));
-    expect(send.mock.calls[0][0].text).toContain(BASE.message);
-    expect(send.mock.calls[0][0].text).toContain("203.0.113.9");
+    expect(send.mock.calls[0][0].text).not.toContain("203.0.113.9");
+    expect(send.mock.calls[0][0].text).not.toContain("IP:");
   });
 
   it("never returns the recipient address", async () => {
@@ -75,13 +75,26 @@ describe("handleContact", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it("rejects non-same-site Sec-Fetch-Site headers", async () => {
+    expect((await run(event(payload(), { "sec-fetch-site": "cross-site" }))).statusCode).toBe(403);
+    expect((await run(event(payload(), { "sec-fetch-site": "none" }))).statusCode).toBe(403);
+    expect(send).not.toHaveBeenCalled();
+    expect((await run(event(payload(), { "sec-fetch-site": "same-origin" }))).statusCode).toBe(200);
+  });
+
   it("rejects non-JSON Content-Type", async () => {
     expect((await run(event(payload(), { "content-type": "text/plain" }))).statusCode).toBe(415);
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("rejects malformed JSON", async () => {
+  it("rejects oversized raw payloads with 413", async () => {
+    expect((await run(event("x".repeat(65_537)))).statusCode).toBe(413);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("rejects malformed or non-object JSON", async () => {
     expect((await run(event("{nope"))).statusCode).toBe(400);
+    expect((await run(event("[]"))).statusCode).toBe(400);
   });
 
   it("decodes a base64 body", async () => {
@@ -103,8 +116,9 @@ describe("handleContact", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("rejects a missing or wrong proof of work", async () => {
+  it("rejects a missing, negative, or wrong proof of work", async () => {
     expect((await run(event(payload({ nonce: GOOD_NONCE + 1 })))).statusCode).toBe(400);
+    expect((await run(event(payload({ nonce: -1 })))).statusCode).toBe(400);
     expect((await run(event({ ...payload(), nonce: "x" }))).statusCode).toBe(400);
     expect(send).not.toHaveBeenCalled();
   });
@@ -128,28 +142,39 @@ describe("handleContact", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
-  it("rate-limits one address after three messages", async () => {
-    for (let i = 0; i < 3; i++) {
-      const f = { ...BASE, message: `${BASE.message} #${i}` };
-      expect((await run(event(payload({ ...f, nonce: mint(f) })))).statusCode).toBe(200);
-    }
-    const f = { ...BASE, message: `${BASE.message} #4` };
-    expect((await run(event(payload({ ...f, nonce: mint(f) })))).statusCode).toBe(429);
-    expect(send).toHaveBeenCalledTimes(3);
+  it("rate-limits the container after five messages without tracking IPs", async () => {
+    const sendNumbered = (n: number) => {
+      const f = { ...BASE, email: `user${n}@example.com`, message: `${BASE.message} #${n}` };
+      return run(event(payload({ ...f, nonce: mint(f) })));
+    };
+    expect((await sendNumbered(1)).statusCode).toBe(200);
+    expect((await sendNumbered(2)).statusCode).toBe(200);
+    expect((await sendNumbered(3)).statusCode).toBe(200);
+    expect((await sendNumbered(4)).statusCode).toBe(200);
+    expect((await sendNumbered(5)).statusCode).toBe(200);
+    expect((await sendNumbered(6)).statusCode).toBe(429);
+    expect(send).toHaveBeenCalledTimes(5);
   });
 
-  it("strips line breaks from the subject", async () => {
-    const f = { ...BASE, name: "Ada\r\nBcc: x@y.z" };
+  it("strips line breaks, control chars, and bidi overrides from the subject and body", async () => {
+    const f = { ...BASE, name: "Ada\u202e\r\nBcc: x@y.z", message: "Hello\u202e\u0007 world, lovely patches." };
     await run(event(payload({ ...f, nonce: mint(f) })));
     expect(send.mock.calls[0][0].subject).toBe("Contact form: Ada Bcc: x@y.z");
+    expect(send.mock.calls[0][0].text).toContain("Hello world, lovely patches.");
   });
 
-  it("returns a generic 502 when SES fails", async () => {
+  it("returns a generic 502 and redacts email addresses from logs when SES fails", async () => {
     const spy = jest.spyOn(console, "error").mockImplementation(() => {});
-    send.mockRejectedValue(new Error("MessageRejected: owner@example.net not verified"));
+    const sesErr = Object.assign(new Error("MessageRejected: owner@example.net not verified"), {
+      name: "MessageRejected",
+      $metadata: { httpStatusCode: 400 },
+    });
+    send.mockRejectedValue(sesErr);
     const res = await run(event(payload()));
     expect(res.statusCode).toBe(502);
     expect(res.body).not.toContain("owner@example.net");
+    expect(JSON.stringify(spy.mock.calls)).not.toContain("owner@example.net");
+    expect(spy).toHaveBeenCalledWith("Contact send failed", "MessageRejected (400)");
     spy.mockRestore();
   });
 
@@ -163,32 +188,27 @@ describe("handleContact", () => {
 describe("validationError", () => {
   it.each([
     [{ name: "" }, /name/],
+    [{ name: "\u200b\u0007" }, /name/],
     [{ name: "x".repeat(101) }, /name/],
+    [{ name: "Ada https://evil.example" }, /links/],
     [{ email: "not-an-email" }, /email/],
     [{ email: "a@b" }, /email/],
+    [{ email: "ada\u0000@example.com" }, /email/],
+    [{ email: ".ada@example.com" }, /email/],
+    [{ email: "ada..b@example.com" }, /email/],
+    [{ email: "ada@-example.com" }, /email/],
+    [{ email: `${"a".repeat(65)}@example.com` }, /email/],
     [{ message: "hi" }, /short/],
+    [{ message: `hi${"\u200b".repeat(10)}` }, /short/],
     [{ message: "x".repeat(5001) }, /long/],
     [{ message: "see http://a.example http://b.example www.c.example" }, /links/],
+    [{ message: "see https:\u200b//a.example http://b.example www.c.example" }, /links/],
   ])("rejects %o", (over, pattern) => {
     expect(validationError(payload(over))).toMatch(pattern);
   });
 
   it("accepts a normal message with a link", () => {
     expect(validationError(payload({ message: "My track: https://example.com/x" }))).toBeNull();
-  });
-});
-
-describe("clientIp", () => {
-  it("reads the IP set by the CloudFront function, IPv4 and IPv6", () => {
-    expect(clientIp({ headers: { "x-site-viewer-ip": "198.51.100.4" } })).toBe("198.51.100.4");
-    expect(clientIp({ headers: { "x-site-viewer-ip": "2001:db8::1" } })).toBe("2001:db8::1");
-  });
-
-  it("falls back to the source IP", () => {
-    expect(clientIp({
-      headers: { "x-site-viewer-ip": "invalid" },
-      requestContext: { http: { sourceIp: "192.0.2.1" } },
-    })).toBe("192.0.2.1");
   });
 });
 
@@ -212,7 +232,7 @@ describe("handler routing", () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ items: [] }) });
     const res = await handler({ rawPath: "/api/contact/", requestContext: { http: { method } } });
     expect(res.statusCode).toBe(405);
-    expect(res.headers).toMatchObject({ Allow: "POST", "Cache-Control": "no-store" });
+    expect(res.headers).toMatchObject({ ...CONTACT_HEADERS, Allow: "POST" });
     expect(global.fetch).not.toHaveBeenCalled();
   });
 

@@ -1,5 +1,5 @@
 import type { APIGatewayProxyResult } from "aws-lambda";
-import { handleContact, type ContactEvent } from "./contact";
+import { CONTACT_HEADERS, handleContact, type ContactEvent } from "./contact";
 import { handleStonks, type StonksEvent } from "./stonks";
 
 const YOUTUBE_PLAYLIST_ID = "PLjHbhxiY56y28ezRPYzMi3lzV3nMQt-1c";
@@ -79,7 +79,7 @@ export type LambdaEvent = ContactEvent & StonksEvent & {
   httpMethod?: string;
   path?: string;
   rawPath?: string;
-  requestContext?: { http?: { method?: string; sourceIp?: string } };
+  requestContext?: { http?: { method?: string } };
 };
 
 export const handler = async (event: LambdaEvent): Promise<APIGatewayProxyResult> => {
@@ -87,12 +87,12 @@ export const handler = async (event: LambdaEvent): Promise<APIGatewayProxyResult
   if (path.startsWith("/api/stonks")) {
     return handleStonks(event);
   }
-  if (path.endsWith("/api/contact")) {
+  if (path === "/api/contact") {
     const method = event.requestContext?.http?.method ?? event.httpMethod;
     if (method === "POST") return handleContact(event);
     return {
       statusCode: 405,
-      headers: { ...RESPONSE_HEADERS, "Cache-Control": "no-store", Allow: "POST" },
+      headers: { ...CONTACT_HEADERS, Allow: "POST" },
       body: JSON.stringify({ error: "Method Not Allowed" }),
     };
   }

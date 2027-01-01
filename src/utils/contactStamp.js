@@ -7,7 +7,7 @@ import { CONTACT_POW_BITS } from '../config';
 const BATCH = 256;
 
 export const stampInput = ({ ts, name, email, message, nonce }) =>
-  [ts, name, email, message, nonce].join('\n');
+  JSON.stringify([ts, name, email, message, nonce]);
 
 export const leadingZeroBits = (bytes) => {
   let bits = 0;

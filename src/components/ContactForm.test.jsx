@@ -10,15 +10,22 @@ jest.mock('../utils/contactStamp', () => ({
   sha256Hex: jest.fn().mockResolvedValue('abc123'),
 }));
 
-const fill = () => {
-  fireEvent.change(screen.getByLabelText('Name'), { target: { value: ' Ada ' } });
-  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ada@example.com' } });
-  fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Hello, lovely patches.' } });
+const fill = (overrides = {}) => {
+  const values = {
+    name: ' Ada ',
+    email: 'ada@example.com',
+    message: 'Hello, lovely patches.',
+    ...overrides,
+  };
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: values.name } });
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: values.email } });
+  fireEvent.change(screen.getByLabelText('Message'), { target: { value: values.message } });
 };
 const submit = () => fireEvent.click(screen.getByRole('button', { name: /send message/i }));
 
 describe('ContactForm', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) });
   });
 
@@ -37,7 +44,7 @@ describe('ContactForm', () => {
     expect(trap.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
-  it('posts a stamped message with the body hash CloudFront needs', async () => {
+  it('posts a stamped message without credentials or referrer', async () => {
     render(<ContactForm />);
     fill();
     submit();
@@ -46,6 +53,8 @@ describe('ContactForm', () => {
     const [url, init] = global.fetch.mock.calls[0];
     expect(url).toBe('/api/contact');
     expect(init.method).toBe('POST');
+    expect(init.credentials).toBe('omit');
+    expect(init.referrerPolicy).toBe('no-referrer');
     const body = JSON.parse(init.body);
     expect(body).toMatchObject({ name: 'Ada', email: 'ada@example.com', message: 'Hello, lovely patches.', website: '', nonce: 42 });
     expect(typeof body.elapsedMs).toBe('number');
@@ -53,6 +62,15 @@ describe('ContactForm', () => {
     expect(sha256Hex).toHaveBeenCalledWith(init.body);
     expect(init.headers['x-amz-content-sha256']).toBe('abc123');
     expect(screen.getByLabelText('Name')).toHaveValue('');
+  });
+
+  it('rejects whitespace-padded short messages before minting a stamp', async () => {
+    render(<ContactForm />);
+    fill({ message: 'hi          ' });
+    submit();
+    expect(await screen.findByText('Your message is a little short.')).toBeInTheDocument();
+    expect(mintStamp).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it('shows the server error and keeps the message', async () => {
@@ -64,22 +82,27 @@ describe('ContactForm', () => {
     expect(screen.getByLabelText('Message')).toHaveValue('Hello, lovely patches.');
   });
 
-  it('falls back to a generic error when the network fails', async () => {
-    global.fetch.mockRejectedValue(new TypeError(''));
+  it('falls back to a generic error without leaking internal network error strings', async () => {
+    global.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
     render(<ContactForm />);
     fill();
     submit();
     expect(await screen.findByText(/could not be sent/i)).toBeInTheDocument();
+    expect(screen.queryByText(/failed to fetch/i)).toBeNull();
   });
 
-  it('disables the form while sending', async () => {
+  it('disables the form and ignores duplicate submits while sending', async () => {
     let resolve;
     global.fetch.mockReturnValue(new Promise((r) => { resolve = r; }));
-    render(<ContactForm />);
+    const { container } = render(<ContactForm />);
     fill();
-    submit();
+    const form = container.querySelector('form');
+    fireEvent.submit(form);
+    fireEvent.submit(form);
     expect(await screen.findByRole('button', { name: /sending/i })).toBeDisabled();
+    expect(mintStamp).toHaveBeenCalledTimes(1);
     resolve({ ok: true, json: async () => ({}) });
     await waitFor(() => expect(screen.getByRole('button', { name: /send message/i })).toBeEnabled());
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 });
